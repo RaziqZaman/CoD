@@ -1,0 +1,101 @@
+"""Fine-tune a DeBERTa-v3-base teacher when no compatible checkpoint exists."""
+from __future__ import annotations
+
+import argparse
+import time
+from pathlib import Path
+
+import torch
+from torch.utils.data import DataLoader, Dataset
+from transformers import (AutoModelForSequenceClassification, AutoTokenizer,
+                          DataCollatorWithPadding, get_linear_schedule_with_warmup)
+
+from .evaluate import classification_metrics
+from .utils import read_json, seed_all, write_json
+
+
+class _Rows(Dataset):
+    def __init__(self, rows, tokenizer, max_length):
+        self.rows, self.tokenizer, self.max_length = rows, tokenizer, max_length
+    def __len__(self):
+        return len(self.rows)
+    def __getitem__(self, index):
+        row = self.rows[index]
+        encoded = self.tokenizer(row["text"], truncation=True, max_length=self.max_length)
+        encoded["labels"] = row["label"]
+        return encoded
+
+
+def train_teacher(dataset, splits, config):
+    """Train on prepared train and select epochs only with train-derived dev."""
+    if dataset != "imdb":
+        raise ValueError("Local teacher training is currently required only for IMDB")
+    output = Path(config["teacher_models"][dataset])
+    if (output / "config.json").exists():
+        return output
+    seed_all(42)
+    tokenizer = AutoTokenizer.from_pretrained("microsoft/deberta-v3-base")
+    model = AutoModelForSequenceClassification.from_pretrained(
+        "microsoft/deberta-v3-base", num_labels=2).cuda()
+    model.config.id2label = {0: "negative", 1: "positive"}
+    model.config.label2id = {"negative": 0, "positive": 1}
+    collator = DataCollatorWithPadding(tokenizer, pad_to_multiple_of=8)
+    train = DataLoader(_Rows(splits["train"], tokenizer, config["max_length"]),
+                       batch_size=8, shuffle=True, collate_fn=collator)
+    dev = DataLoader(_Rows(splits["dev"], tokenizer, config["max_length"]),
+                     batch_size=32, shuffle=False, collate_fn=collator)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0,
+                                  betas=(.9, .98), eps=1e-6)
+    accumulation, epochs = 4, 8
+    steps = ((len(train) + accumulation - 1) // accumulation) * epochs
+    scheduler = get_linear_schedule_with_warmup(optimizer, 0, steps)
+    best, best_state, history = -1.0, None, []
+    started = time.perf_counter()
+    for epoch in range(epochs):
+        model.train(); optimizer.zero_grad(set_to_none=True)
+        for step, batch in enumerate(train):
+            batch = {k: v.cuda() for k, v in batch.items()}
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                loss = model(**batch).loss / accumulation
+            loss.backward()
+            if (step + 1) % accumulation == 0 or step + 1 == len(train):
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                optimizer.step(); scheduler.step(); optimizer.zero_grad(set_to_none=True)
+        model.eval(); labels, predictions = [], []
+        with torch.inference_mode():
+            for batch in dev:
+                labels.extend(batch.pop("labels").tolist())
+                logits = model(**{k: v.cuda() for k, v in batch.items()}).logits
+                predictions.extend(logits.argmax(-1).cpu().tolist())
+        metrics = classification_metrics(labels, predictions)
+        history.append({"epoch": epoch + 1, **metrics})
+        if metrics["accuracy"] > best:
+            best = metrics["accuracy"]
+            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+    model.load_state_dict(best_state)
+    output.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(output); tokenizer.save_pretrained(output)
+    write_json(output / "training_manifest.json", {
+        "dataset": dataset, "base_model": "microsoft/deberta-v3-base",
+        "train_count": len(splits["train"]), "dev_count": len(splits["dev"]),
+        "epochs": epochs, "batch_size": 8, "gradient_accumulation": accumulation,
+        "learning_rate": 2e-5, "best_dev_accuracy": best, "history": history,
+        "seconds": time.perf_counter() - started,
+        "selection": "best epoch on train-derived development only; official test untouched"})
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", choices=["imdb"], required=True)
+    parser.add_argument("--config", default="diverse_cod/config/primary.json")
+    args = parser.parse_args()
+    from .data import prepare_data
+    config = read_json(args.config)
+    splits = prepare_data(args.dataset, Path(config["artifacts_dir"]) / "data",
+                          config["split_seed"], config["dev_size"])
+    train_teacher(args.dataset, splits, config)
+
+
+if __name__ == "__main__":
+    main()
