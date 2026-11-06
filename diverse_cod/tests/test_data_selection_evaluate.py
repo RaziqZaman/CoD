@@ -51,6 +51,20 @@ def test_dev_selection_is_only_from_train():
     assert split_training(list(reversed(records)), 8, 10) == (train, dev)
 
 
+def test_multiclass_splits_anchors_and_metrics():
+    records = [record(i, i % 3) for i in range(90)]
+    train, dev = split_training(records, seed=4, dev_size=10)
+    assert len(dev) == 10
+    counts = [sum(row["label"] == label for row in dev) for label in range(3)]
+    assert max(counts) - min(counts) <= 1
+    anchors = nested_anchors(train, seed=5, max_count=10)
+    counts = [sum(row["label"] == label for row in anchors) for label in range(3)]
+    assert max(counts) - min(counts) <= 1
+    metrics = classification_metrics([0, 1, 2, 2], [0, 2, 2, 1])
+    assert metrics["accuracy"] == .5
+    assert metrics["macro_f1"] == pytest.approx((1 + 0 + .5) / 3)
+
+
 @pytest.mark.parametrize("k", [16, 32, 64])
 def test_fixed_budget_conditions(k):
     specs = condition_specs(k)

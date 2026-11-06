@@ -6,11 +6,15 @@ def classification_metrics(labels, predictions, teacher_predictions=None) -> dic
     labels, predictions = list(labels), list(predictions)
     if not labels or len(labels) != len(predictions):
         raise ValueError("Labels and predictions must have equal, nonzero lengths")
-    if any(value not in (0, 1) for value in labels + predictions):
-        raise ValueError("Expected binary class IDs 0 and 1")
+    classes = sorted(set(labels) | set(predictions))
+    if not classes or classes[0] < 0 or any(not isinstance(value, int) for value in labels + predictions):
+        raise ValueError("Expected nonnegative integer class IDs")
+    # Preserve the historical binary convention when a tiny fixture/evaluation
+    # happens to contain only class zero; multiclass labels expand this naturally.
+    n_classes = max(2, max(classes) + 1)
     correct = sum(y == p for y, p in zip(labels, predictions))
     f1 = []
-    for label in (0, 1):
+    for label in range(n_classes):
         tp = sum(y == label and p == label for y, p in zip(labels, predictions))
         fp = sum(y != label and p == label for y, p in zip(labels, predictions))
         fn = sum(y == label and p != label for y, p in zip(labels, predictions))
@@ -21,8 +25,8 @@ def classification_metrics(labels, predictions, teacher_predictions=None) -> dic
         teacher_predictions = list(teacher_predictions)
         if len(teacher_predictions) != len(labels):
             raise ValueError("Teacher predictions must correspond to every evaluation example")
-        if any(value not in (0, 1) for value in teacher_predictions):
-            raise ValueError("Expected binary teacher predictions")
+        if any(not isinstance(value, int) or value < 0 for value in teacher_predictions):
+            raise ValueError("Expected nonnegative integer teacher predictions")
         agreement = sum(p == t for p, t in zip(predictions, teacher_predictions)) / len(labels)
-    return {"accuracy": correct / len(labels), "macro_f1": sum(f1) / 2,
+    return {"accuracy": correct / len(labels), "macro_f1": sum(f1) / n_classes,
             "agreement": agreement, "n_eval": len(labels)}

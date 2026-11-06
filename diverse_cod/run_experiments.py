@@ -15,6 +15,7 @@ from .select import InsufficientCandidates, eligible_pool, select_candidates
 
 def dataset_config(config, dataset):
     cfg = copy.deepcopy(config)
+    cfg.update(copy.deepcopy(cfg.get('dataset_settings', {}).get(dataset, {})))
     if dataset in cfg.get('teacher_revisions', {}):
         cfg['teacher_revision'] = cfg['teacher_revisions'][dataset]
     cfg['teacher_cache_dir'] = str(Path(cfg['artifacts_dir']) / 'teacher_cache' / dataset)
@@ -148,10 +149,11 @@ def run(config, stage='all', conditions=None):
         from .analyze import analyze_results
         return analyze_results(root, root / 'analysis')
     for dataset in config['datasets']:
-        splits = prepare_data(dataset, Path(config['artifacts_dir']) / 'data', seed=config['split_seed'], dev_size=config['dev_size'])
+        cfg = dataset_config(config, dataset)
+        splits = prepare_data(dataset, Path(config['artifacts_dir']) / 'data', seed=config['split_seed'], dev_size=cfg.get('dev_size', config['dev_size']))
         if stage == 'prepare':
             continue
-        if dataset == 'imdb' and not (Path(config['teacher_models']['imdb']) / 'config.json').exists():
+        if dataset != 'sst2' and not (Path(config['teacher_models'][dataset]) / 'config.json').exists():
             from .train_teacher import train_teacher
             train_teacher(dataset, splits, config)
         anchors_by_seed, evaluation = score_data(dataset, splits, config)
@@ -225,7 +227,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',default='diverse_cod/config/primary.json')
     parser.add_argument('--stage',choices=['all','prepare','teacher','kd','generate','select','train','analyze'],default='all')
-    parser.add_argument('--datasets',nargs='+',choices=['sst2','imdb'])
+    parser.add_argument('--datasets',nargs='+',choices=['sst2','imdb','ag_news','emotion','trec'])
     parser.add_argument('--seeds',nargs='+',type=int)
     parser.add_argument('--budgets',nargs='+',type=int,choices=[16,32,64])
     parser.add_argument('--conditions',nargs='+')

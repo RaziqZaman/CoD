@@ -18,16 +18,16 @@ from pathlib import Path
 from . import utils as _project_environment  # Initialize local cache paths before HF imports.
 
 STRATEGIES = {
-    "lexical": "Replace the most important evaluative word or short phrase with an opposite evaluation.",
-    "negation": "Change negation or its scope naturally so the overall evaluation reverses.",
-    "composition": "Change a contrast, qualification, or concessive clause so the overall sentiment reverses.",
-    "syntax": "Restructure a short evaluative phrase or clause while preserving the subject and topic.",
-    "aspect": "Change the judgment of one salient aspect (such as acting, plot, or execution).",
-    "intensity": "Use a different degree or evaluative expression that clearly reverses the overall judgment.",
-    "implication": "Change an implied recommendation, expectation, or emotional response to reverse the sentiment.",
-    "minimal_phrase": "Find a different short sentiment-bearing phrase to replace; keep the other wording close.",
+    "lexical": "Replace the smallest number of class-indicative words or short phrases.",
+    "entity": "Change a named entity, actor, object, or topic cue while retaining the sentence frame.",
+    "composition": "Change a contrast, qualification, or subordinate clause to support the target class.",
+    "syntax": "Restructure one clause while keeping the rewrite close and natural.",
+    "context": "Alter a contextual detail or scenario that determines the class.",
+    "domain_phrase": "Use a different domain-specific phrase that is diagnostic of the target class.",
+    "implication": "Change what the text implies, while preserving as much explicit wording as possible.",
+    "minimal_phrase": "Replace one short class-bearing phrase and keep all other wording close.",
 }
-PROMPT_VERSION = "diverse-cod-single-rewrite-v1"
+PROMPT_VERSION = "diverse-cod-multiclass-rewrite-v2"
 
 
 def _hash(value):
@@ -84,19 +84,26 @@ def quality_failure(original, candidate):
     return None
 
 
-def build_prompt(anchor, strategy):
+def build_prompt(anchor, strategy, target_label=None, label_names=None, task_description=None):
     prediction = int(anchor["teacher_prediction"])
-    if prediction not in (0, 1):
-        raise ValueError("Only binary sentiment labels are supported")
-    source, target = ("negative", "positive") if prediction == 0 else ("positive", "negative")
+    label_names = list(label_names or ["negative", "positive"])
+    if not 0 <= prediction < len(label_names):
+        raise ValueError("Teacher prediction is outside label_names")
+    if target_label is None:
+        if len(label_names) != 2:
+            raise ValueError("target_label is required for multiclass prompts")
+        target_label = 1 - prediction
+    if not 0 <= int(target_label) < len(label_names) or int(target_label) == prediction:
+        raise ValueError("Target must be a different valid class")
+    source, target = label_names[prediction], label_names[int(target_label)]
+    task_description = task_description or "movie-review sentiment"
     return [
-        {"role": "system", "content": "You edit movie-review text for a sentiment research experiment. Output only one revised review, without labels, explanations, alternatives, or quotation marks."},
+        {"role": "system", "content": f"You edit text for a {task_description} research experiment. Output only one revised text, without labels, explanations, alternatives, or quotation marks."},
         {"role": "user", "content": (
-            f"Rewrite the review below to change its overall sentiment from {source} to {target}. "
-            "Keep the movie/topic, named entities, natural language, and as much wording as possible. "
-            "Change the opinion, not the subject or factual setting. The result must clearly express "
-            f"{target} sentiment. Use this editing approach: {STRATEGIES[strategy]}\n\n"
-            f"Original review:\n{anchor['text']}\n\nRevised review:"
+            f"Rewrite the text below so its correct class changes from {source} to {target}. "
+            "Keep it natural and preserve as much wording as possible, but change enough content for "
+            f"the target class to be unambiguous. Use this editing approach: {STRATEGIES[strategy]}\n\n"
+            f"Original text:\n{anchor['text']}\n\nRevised text:"
         )},
     ]
 
@@ -128,6 +135,8 @@ def generate_candidates(anchors, output_dir, config):
         "top_p": float(config.get("generation_top_p", .95)),
         "max_new_tokens": int(config.get("generation_max_new_tokens", 128)),
         "max_input_tokens": int(config.get("generation_max_input_tokens", 2048)),
+        "label_names": list(config.get("label_names", ["negative", "positive"])),
+        "task_description": config.get("task_description", "movie-review sentiment"),
     }
     if settings["batch_size"] <= 0 or settings["candidates_per_round"] <= 0:
         raise ValueError("generation batch size and candidate count must be positive")
@@ -177,7 +186,11 @@ def generate_candidates(anchors, output_dir, config):
             set_seed(seed)
             strategy_names = list(STRATEGIES)
             strategies = [strategy_names[index % len(strategy_names)] for index in indices]
-            prompts = [tokenizer.apply_chat_template(build_prompt(anchor, strategy), tokenize=False, add_generation_prompt=True) for strategy in strategies]
+            targets = [label for label in range(len(settings["label_names"]))
+                       if label != int(anchor["teacher_prediction"])]
+            requested = [targets[index % len(targets)] for index in indices]
+            prompts = [tokenizer.apply_chat_template(build_prompt(anchor, strategy, target, settings["label_names"], settings["task_description"]), tokenize=False, add_generation_prompt=True)
+                       for strategy, target in zip(strategies, requested)]
             encoded = tokenizer(prompts, return_tensors="pt", padding=True, truncation=True, max_length=settings["max_input_tokens"]).to("cuda")
             full_lengths = [len(tokenizer(prompt, add_special_tokens=False)["input_ids"]) for prompt in prompts]
             torch.cuda.synchronize()
@@ -189,7 +202,7 @@ def generate_candidates(anchors, output_dir, config):
             generated = output[:, encoded["input_ids"].shape[1]:]
             texts = tokenizer.batch_decode(generated, skip_special_tokens=True)
             rows = []
-            for local, (index, strategy, raw) in enumerate(zip(indices, strategies, texts)):
+            for local, (index, strategy, target, raw) in enumerate(zip(indices, strategies, requested, texts)):
                 text = clean_generation(raw)
                 token_ids = generated[local].tolist()
                 eos = tokenizer.eos_token_id
@@ -197,7 +210,7 @@ def generate_candidates(anchors, output_dir, config):
                 rows.append({
                     "id": f"cfe-{identity[:16]}-{index:04d}", "anchor_id": aid, "text": text,
                     "original_label": int(anchor["label"]), "original_teacher_prediction": int(anchor["teacher_prediction"]),
-                    "requested_label": 1 - int(anchor["teacher_prediction"]),
+                    "requested_label": target,
                     "quality_failure": quality_failure(anchor["text"], text),
                     "generation_metadata": {"candidate_index": index, "round": index // settings["candidates_per_round"], "strategy": strategy,
                         "seed": seed, "model": model_id, "revision": manifest["resolved_revision"], "precision": precision,

@@ -29,9 +29,12 @@ def kd_loss(student_logits, teacher_logits, labels, temperature=2.0, kl_alpha=20
 def validate_training_records(records):
     if not records or len({r['id'] for r in records}) != len(records):
         raise ValueError('Empty training set or duplicated training IDs')
+    num_labels = len(records[0]['teacher_logits'])
+    if num_labels < 2:
+        raise ValueError('Teacher logits must contain at least two classes')
     for row in records:
         logits = np.asarray(row['teacher_logits'], dtype=float)
-        if logits.shape != (2,) or not np.isfinite(logits).all() or row['label'] not in (0, 1):
+        if logits.shape != (num_labels,) or not np.isfinite(logits).all() or not 0 <= row['label'] < num_labels:
             raise ValueError(f'Invalid labels/logits for {row["id"]}')
         if int(np.argmax(logits)) != row['teacher_prediction']:
             raise ValueError('Teacher logits and prediction are misaligned')
@@ -56,9 +59,13 @@ def distill(records, evaluation, config, output_dir, metadata):
     model_id = config['student_model']
     kwargs = {'revision': config.get('student_revision')} if config.get('student_revision') else {}
     tokenizer = AutoTokenizer.from_pretrained(model_id, **kwargs)
-    model = AutoModelForSequenceClassification.from_pretrained(model_id, num_labels=2, **kwargs).cuda()
-    model.config.id2label = {0: 'negative', 1: 'positive'}
-    model.config.label2id = {'negative': 0, 'positive': 1}
+    num_labels = len(records[0]['teacher_logits'])
+    label_names = config.get('label_names', [str(index) for index in range(num_labels)])
+    if len(label_names) != num_labels:
+        raise ValueError('label_names must match the teacher output dimension')
+    model = AutoModelForSequenceClassification.from_pretrained(model_id, num_labels=num_labels, **kwargs).cuda()
+    model.config.id2label = {index: name for index, name in enumerate(label_names)}
+    model.config.label2id = {name: index for index, name in enumerate(label_names)}
     enc = tokenizer([r['text'] for r in records], padding=True, truncation=True,
                     max_length=config['max_length'], return_tensors='pt')
     # Remove fixed padding per minibatch, keeping tokenization deterministic.

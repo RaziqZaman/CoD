@@ -1,5 +1,10 @@
 # Diverse-CoD
 
+The multiclass decision-boundary follow-up is documented in
+`BOUNDARY_STUDY_PROTOCOL.md`, `BOUNDARY_STUDY_SCREEN_DECISION.md`, and
+`BOUNDARY_STUDY_RESULTS.md`. It screened AG News, Emotion, and TREC and found no
+confirmed diverse-CoD advantage.
+
 This module tests whether selecting several counterfactual explanations (CFEs)
 with diverse teacher-representation directions improves few-shot knowledge
 distillation beyond selecting the same number randomly. It extends the released

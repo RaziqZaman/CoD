@@ -48,8 +48,8 @@ def assert_disjoint(splits: dict[str, list[dict]]) -> None:
             if record["id"] in seen_ids:
                 raise ValueError(f"Duplicate ID in {seen_ids[record['id']]} and {split}")
             seen_text[key], seen_ids[record["id"]] = split, split
-            if record["label"] not in (0, 1):
-                raise ValueError("Only binary labeled examples are supported")
+            if not isinstance(record["label"], int) or record["label"] < 0:
+                raise ValueError("Labels must be nonnegative integer class IDs")
 
 
 def deduplicate_splits(splits: dict[str, list[dict]]) -> tuple[dict, dict]:
@@ -76,43 +76,54 @@ def deduplicate_splits(splits: dict[str, list[dict]]) -> tuple[dict, dict]:
 
 
 def split_training(records: list[dict], seed: int = 1729, dev_size: int = 1000) -> tuple[list, list]:
-    """Select an equal-class development set from original training records only."""
-    if dev_size < 0 or dev_size % 2:
-        raise ValueError("dev_size must be a nonnegative even integer")
+    """Select a proportionally stratified development set from training only."""
+    if dev_size < 0:
+        raise ValueError("dev_size must be nonnegative")
+    labels = sorted({r["label"] for r in records})
+    if labels != list(range(len(labels))) or len(labels) < 2:
+        raise ValueError("Training labels must be contiguous class IDs starting at zero")
     by_label = {label: sorted((r for r in records if r["label"] == label), key=lambda r: r["id"])
-                for label in (0, 1)}
-    if sum(map(len, by_label.values())) != len(records):
-        raise ValueError("Training labels must be binary")
+                for label in labels}
     rng = random.Random(seed)
     train, dev = [], []
-    for label in (0, 1):
+    raw_counts = {label: dev_size * len(by_label[label]) / len(records) for label in labels}
+    allocations = {label: int(raw_counts[label]) for label in labels}
+    remainder = dev_size - sum(allocations.values())
+    order = sorted(labels, key=lambda value: (-(raw_counts[value] - allocations[value]), value))
+    for label in order[:remainder]:
+        allocations[label] += 1
+    for label in labels:
         pool = by_label[label]
-        if len(pool) <= dev_size // 2:
+        count = allocations[label]
+        if len(pool) <= count:
             raise ValueError("Insufficient examples for disjoint development and training sets")
         rng.shuffle(pool)
-        dev.extend(pool[:dev_size // 2])
-        train.extend(pool[dev_size // 2:])
+        dev.extend(pool[:count])
+        train.extend(pool[count:])
     return sorted(train, key=lambda r: r["id"]), sorted(dev, key=lambda r: r["id"])
 
 
 def nested_anchors(records: list[dict], seed: int, max_count: int = 64) -> list[dict]:
-    """Return one seeded class-interleaved ordering; every even prefix is balanced."""
-    if max_count <= 0 or max_count % 2:
-        raise ValueError("max_count must be a positive even integer")
+    """Return a seeded class-interleaved ordering with prefix imbalance at most one."""
+    if max_count <= 0:
+        raise ValueError("max_count must be positive")
     ids = [r["id"] for r in records]
     if len(ids) != len(set(ids)):
         raise ValueError("Anchor source IDs must be unique")
-    if any(r["label"] not in (0, 1) for r in records):
-        raise ValueError("Anchor labels must be binary")
+    labels = sorted({r["label"] for r in records})
+    if labels != list(range(len(labels))) or len(labels) < 2:
+        raise ValueError("Anchor labels must be contiguous class IDs starting at zero")
     rng = random.Random(seed)
     pools = []
-    for label in (0, 1):
+    quotient, remainder = divmod(max_count, len(labels))
+    for offset, label in enumerate(labels):
         pool = sorted((r for r in records if r["label"] == label), key=lambda r: r["id"])
-        if len(pool) < max_count // 2:
-            raise ValueError(f"Need {max_count // 2} distinct anchors of class {label}")
+        needed = quotient + (offset < remainder)
+        if len(pool) < needed:
+            raise ValueError(f"Need {needed} distinct anchors of class {label}")
         rng.shuffle(pool)
-        pools.append(pool[:max_count // 2])
-    return [dict(record) for pair in zip(*pools) for record in pair]
+        pools.append(pool[:needed])
+    return [dict(pools[offset % len(pools)][offset // len(pools)]) for offset in range(max_count)]
 
 
 def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
@@ -123,8 +134,9 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     filtering occurs here; token truncation belongs to the recorded model config.
     A cache created with another split seed/revision is rejected, never reused.
     """
-    if dataset not in ("sst2", "imdb"):
-        raise ValueError("dataset must be sst2 or imdb")
+    supported = ("sst2", "imdb", "ag_news", "emotion", "trec")
+    if dataset not in supported:
+        raise ValueError(f"dataset must be one of {supported}")
     folder = Path(output_dir) / dataset
     data_path, manifest_path = folder / "splits.json", folder / "manifest.json"
     parameters = {"schema_version": SCHEMA_VERSION, "dataset": dataset,
@@ -140,8 +152,14 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
         return splits
 
     from datasets import load_dataset
-    source = "nyu-mll/glue" if dataset == "sst2" else "stanfordnlp/imdb"
-    subset = "sst2" if dataset == "sst2" else None
+    sources = {
+        "sst2": ("nyu-mll/glue", "sst2"),
+        "imdb": ("stanfordnlp/imdb", None),
+        "ag_news": ("fancyzhx/ag_news", None),
+        "emotion": ("dair-ai/emotion", "split"),
+        "trec": ("lukasgarbas/trec", None),
+    }
+    source, subset = sources[dataset]
     # Resolve the mutable Hub revision before downloading and record its commit.
     from huggingface_hub import HfApi
     resolved_revision = revision or HfApi().dataset_info(source).sha
@@ -151,6 +169,11 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     source_train = load_dataset(source, subset, split="train", **kwargs)
     eval_split = "validation" if dataset == "sst2" else "test"
     source_eval = load_dataset(source, subset, split=eval_split, **kwargs)
+    source_dev = load_dataset(source, subset, split="validation", **kwargs) if dataset == "emotion" else None
+    if dataset == "trec":
+        from datasets import concatenate_datasets
+        source_train = concatenate_datasets([
+            source_train, load_dataset(source, subset, split="validation", **kwargs)])
 
     def convert(rows, split):
         records = []
@@ -158,15 +181,22 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
             text = row["sentence" if dataset == "sst2" else "text"]
             if dataset == "imdb":
                 text = re.sub(r"<br\s*/?>", " ", text, flags=re.IGNORECASE)
+            label_field = "coarse_label" if dataset == "trec" else "label"
+            label = row[label_field]
+            if dataset == "trec":
+                label = ["ABBR", "ENTY", "DESC", "HUM", "LOC", "NUM"].index(label)
             records.append({"id": f"{dataset}:{split}:{index}", "text": text,
-                            "label": int(row["label"]), "source_split": split})
+                            "label": int(label), "source_split": split})
         return records
 
-    train, dev = split_training(convert(source_train, "train"), seed, dev_size)
+    if source_dev is None:
+        train, dev = split_training(convert(source_train, "train"), seed, dev_size)
+    else:
+        train, dev = convert(source_train, "train"), convert(source_dev, "validation")
     raw = {"train": train, "dev": dev, "eval": convert(source_eval, eval_split)}
     splits, removed = deduplicate_splits(raw)
     manifest = {"parameters": parameters, "source": source, "subset": subset, "source_revision": resolved_revision,
-                "source_fingerprints": {"train": source_train._fingerprint, "eval": source_eval._fingerprint},
+                "source_fingerprints": {"train": source_train._fingerprint, "dev": getattr(source_dev, "_fingerprint", None), "eval": source_eval._fingerprint},
                 "source_dataset_version": str(source_train.info.version),
                 "eval_source_split": eval_split,
                 "preprocessing": "IMDB br tags to spaces; no length filtering; normalized-text dedup eval > dev > train",
@@ -200,7 +230,7 @@ def condition_specs(k: int = 32) -> list[dict]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=["sst2", "imdb"], required=True)
+    parser.add_argument("--dataset", choices=["sst2", "imdb", "ag_news", "emotion", "trec"], required=True)
     parser.add_argument("--output-dir", default="artifacts/data")
     parser.add_argument("--seed", type=int, default=1729)
     args = parser.parse_args()

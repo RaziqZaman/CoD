@@ -24,7 +24,7 @@ def _normalized(text):
 
 
 class TeacherScorer:
-    """A trained binary classifier, with labels reordered to 0=negative,1=positive.
+    """A trained classifier whose logits are reordered to dataset class IDs.
 
     `teacher_label_order` lists the dataset label for each model logit. Its default
     [0,1] is explicit in the metadata; incompatible semantic config labels fail.
@@ -37,9 +37,7 @@ class TeacherScorer:
 
         self.config = dict(config or {})
         self.teacher_id = str(teacher_id)
-        self.label_order = list(self.config.get("teacher_label_order", [0, 1]))
-        if sorted(self.label_order) != [0, 1]:
-            raise ValueError("teacher_label_order must be a permutation of [0,1]")
+        configured_label_order = self.config.get("teacher_label_order")
         if not torch.cuda.is_available():
             raise RuntimeError("Teacher scoring requires the requested CUDA GPU")
         self.max_length = int(self.config.get("max_length", 256))
@@ -48,7 +46,7 @@ class TeacherScorer:
         self.root.mkdir(parents=True, exist_ok=True)
         requested_revision = self.config.get("teacher_revision", "main")
         settings = {"teacher": self.teacher_id, "revision": requested_revision, "max_length": self.max_length,
-                    "label_order": self.label_order, "pooling": POOLING, "precision": "bf16_autocast"}
+                    "label_order": configured_label_order, "pooling": POOLING, "precision": "bf16_autocast"}
         # The checkpoint contents identify a locally fine-tuned model, preventing
         # stale caches after a retrain at the same path.
         local = Path(self.teacher_id)
@@ -65,13 +63,18 @@ class TeacherScorer:
         missing = loading.get("missing_keys", [])
         if any(any(part in key for part in ("classifier", "pooler")) for key in missing):
             raise ValueError(f"Teacher classifier would be randomly initialized; missing keys: {missing}")
-        if self.model.config.num_labels != 2:
-            raise ValueError("A fine-tuned binary classification teacher is required")
+        num_labels = int(self.model.config.num_labels)
+        if num_labels < 2:
+            raise ValueError("A fine-tuned classification teacher with at least two classes is required")
+        self.label_order = list(configured_label_order if configured_label_order is not None else range(num_labels))
+        if sorted(self.label_order) != list(range(num_labels)):
+            raise ValueError("teacher_label_order must be a permutation of all dataset class IDs")
         id2label = {int(k): str(v).lower() for k, v in self.model.config.id2label.items()}
         known = {"negative": 0, "neg": 0, "positive": 1, "pos": 1}
-        for index, name in id2label.items():
-            if name in known and known[name] != self.label_order[index]:
-                raise ValueError(f"teacher_label_order conflicts with id2label: {id2label}")
+        if num_labels == 2:
+            for index, name in id2label.items():
+                if name in known and known[name] != self.label_order[index]:
+                    raise ValueError(f"teacher_label_order conflicts with id2label: {id2label}")
         self.model.to("cuda").eval()
         self.manifest.update({"resolved_revision": getattr(self.model.config, "_commit_hash", None) or revision,
             "id2label": self.model.config.id2label, "loading_missing_keys": missing,
@@ -109,7 +112,7 @@ class TeacherScorer:
             encoded = {key: value.to("cuda") for key, value in encoded.items()}
             with torch.inference_mode(), torch.autocast("cuda", dtype=torch.bfloat16):
                 result = self.model(**encoded, output_hidden_states=include_representation)
-            logits = result.logits.float()[:, [self.label_order.index(label) for label in (0, 1)]]
+            logits = result.logits.float()[:, [self.label_order.index(label) for label in range(len(self.label_order))]]
             probs = logits.softmax(dim=-1)
             predictions = probs.argmax(dim=-1)
             if include_representation:
@@ -165,6 +168,8 @@ def annotate_candidate(anchor, candidate):
         failure = "not_scored"
     if failure is None and int(predicted) == int(anchor["teacher_prediction"]):
         failure = "teacher_nonflip"
+    if failure is None and record.get("requested_label") is not None and int(predicted) != int(record["requested_label"]):
+        failure = "wrong_target_class"
     distance = int(Levenshtein.distance(anchor["text"], record["text"]))
     record.update({"anchor_id": str(anchor["id"]), "original_label": int(anchor["label"]),
         "original_teacher_prediction": int(anchor["teacher_prediction"]),

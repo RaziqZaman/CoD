@@ -23,8 +23,8 @@ def _pool(anchor: dict, candidates: list[dict], tolerance: float = 1e-8):
     base = np.asarray(anchor["representation"], dtype=np.float64)
     if base.ndim != 1 or not len(base) or not np.isfinite(base).all():
         raise ValueError("Anchor representation must be a finite nonempty vector")
-    if anchor["teacher_prediction"] not in (0, 1):
-        raise ValueError("Binary teacher prediction required")
+    if not isinstance(anchor["teacher_prediction"], int) or anchor["teacher_prediction"] < 0:
+        raise ValueError("Nonnegative integer teacher prediction required")
     original = normalize_text(anchor["text"])
     accepted, directions, rejected = [], [], Counter()
     seen_text, seen_ids = set(), set()
@@ -34,7 +34,7 @@ def _pool(anchor: dict, candidates: list[dict], tolerance: float = 1e-8):
         prediction = candidate.get("teacher_prediction")
         if candidate.get("valid") is False:
             reason = "validation_failure"
-        elif prediction not in (0, 1) or prediction == anchor["teacher_prediction"]:
+        elif not isinstance(prediction, int) or prediction < 0 or prediction == anchor["teacher_prediction"]:
             reason = "not_teacher_flip"
         elif candidate.get("label", prediction) != prediction:
             reason = "label_prediction_mismatch"
@@ -143,7 +143,8 @@ def select_candidates(anchor: dict, candidates: list[dict], n: int,
     metadata.update(metadata["selected_statistics"])
     metadata["candidate_pool_size"] = len(pool)
     metadata["candidate_validity_rate"] = (sum(
-        row.get("valid") is not False and row.get("teacher_prediction") in (0, 1)
+        row.get("valid") is not False and isinstance(row.get("teacher_prediction"), int)
+        and row["teacher_prediction"] >= 0
         and row["teacher_prediction"] != anchor["teacher_prediction"]
         for row in candidates) / len(candidates)) if candidates else None
     return selected, metadata
