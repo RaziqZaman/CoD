@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import random
 import time
 from pathlib import Path
 
@@ -41,8 +42,17 @@ def train_teacher(dataset, splits, config):
     model.config.id2label = {index: name for index, name in enumerate(label_names)}
     model.config.label2id = {name: index for index, name in enumerate(label_names)}
     collator = DataCollatorWithPadding(tokenizer, pad_to_multiple_of=8)
-    train = DataLoader(_Rows(splits["train"], tokenizer, config["max_length"]),
-                       batch_size=8, shuffle=True, collate_fn=collator)
+    train_batch_size = int(config.get("teacher_train_batch_size", 8))
+    source_train = splits["train"]
+    max_train_samples = config.get("teacher_max_train_samples")
+    if max_train_samples is not None and len(source_train) > int(max_train_samples):
+        indices = list(range(len(source_train)))
+        random.Random(0).shuffle(indices)
+        train_rows = [source_train[index] for index in indices[:int(max_train_samples)]]
+    else:
+        train_rows = source_train
+    train = DataLoader(_Rows(train_rows, tokenizer, config["max_length"]),
+                       batch_size=train_batch_size, shuffle=True, collate_fn=collator)
     dev = DataLoader(_Rows(splits["dev"], tokenizer, config["max_length"]),
                      batch_size=32, shuffle=False, collate_fn=collator)
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0,
@@ -79,8 +89,10 @@ def train_teacher(dataset, splits, config):
     model.save_pretrained(output); tokenizer.save_pretrained(output)
     write_json(output / "training_manifest.json", {
         "dataset": dataset, "base_model": base_model, "label_names": label_names,
-        "train_count": len(splits["train"]), "dev_count": len(splits["dev"]),
-        "epochs": epochs, "batch_size": 8, "gradient_accumulation": accumulation,
+        "source_train_count": len(source_train), "train_count": len(train_rows),
+        "train_cap": max_train_samples, "train_cap_shuffle_seed": 0,
+        "dev_count": len(splits["dev"]),
+        "epochs": epochs, "batch_size": train_batch_size, "gradient_accumulation": accumulation,
         "learning_rate": 2e-5, "best_dev_accuracy": best, "history": history,
         "seconds": time.perf_counter() - started,
         "selection": "best epoch on train-derived development only; official test untouched"})
@@ -89,7 +101,8 @@ def train_teacher(dataset, splits, config):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", choices=["imdb", "ag_news", "emotion", "trec"], required=True)
+    parser.add_argument("--dataset", choices=["cola", "imdb", "sentiment140", "amazon", "yelp",
+                                                    "ag_news", "emotion", "trec"], required=True)
     parser.add_argument("--config", default="diverse_cod/config/primary.json")
     args = parser.parse_args()
     from .data import prepare_data

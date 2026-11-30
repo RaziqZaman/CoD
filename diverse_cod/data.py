@@ -134,7 +134,8 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     filtering occurs here; token truncation belongs to the recorded model config.
     A cache created with another split seed/revision is rejected, never reused.
     """
-    supported = ("sst2", "imdb", "ag_news", "emotion", "trec")
+    supported = ("sst2", "cola", "imdb", "sentiment140", "amazon", "yelp",
+                 "ag_news", "emotion", "trec")
     if dataset not in supported:
         raise ValueError(f"dataset must be one of {supported}")
     folder = Path(output_dir) / dataset
@@ -154,7 +155,11 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     from datasets import load_dataset
     sources = {
         "sst2": ("nyu-mll/glue", "sst2"),
+        "cola": ("nyu-mll/glue", "cola"),
         "imdb": ("stanfordnlp/imdb", None),
+        "sentiment140": ("stanfordnlp/sentiment140", None),
+        "amazon": ("fancyzhx/amazon_polarity", None),
+        "yelp": ("Yelp/yelp_review_full", None),
         "ag_news": ("fancyzhx/ag_news", None),
         "emotion": ("dair-ai/emotion", "split"),
         "trec": ("lukasgarbas/trec", None),
@@ -162,12 +167,13 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     source, subset = sources[dataset]
     # Resolve the mutable Hub revision before downloading and record its commit.
     from huggingface_hub import HfApi
-    resolved_revision = revision or HfApi().dataset_info(source).sha
+    requested_source_revision = revision or ("refs/pr/6" if dataset == "sentiment140" else None)
+    resolved_revision = HfApi().dataset_info(source, revision=requested_source_revision).sha if requested_source_revision else HfApi().dataset_info(source).sha
     kwargs = {"revision": resolved_revision}
     # Request only labeled splits. A datasets builder may internally materialize
     # other splits, but no GLUE test or IMDB unsupervised records are accessed.
     source_train = load_dataset(source, subset, split="train", **kwargs)
-    eval_split = "validation" if dataset == "sst2" else "test"
+    eval_split = "validation" if dataset in ("sst2", "cola") else "test"
     source_eval = load_dataset(source, subset, split=eval_split, **kwargs)
     source_dev = load_dataset(source, subset, split="validation", **kwargs) if dataset == "emotion" else None
     if dataset == "trec":
@@ -178,13 +184,30 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     def convert(rows, split):
         records = []
         for index, row in enumerate(rows):
-            text = row["sentence" if dataset == "sst2" else "text"]
+            if dataset in ("sst2", "cola"):
+                text = row["sentence"]
+            elif dataset == "amazon":
+                text = row["content"]
+            else:
+                text = row["text"]
             if dataset == "imdb":
                 text = re.sub(r"<br\s*/?>", " ", text, flags=re.IGNORECASE)
-            label_field = "coarse_label" if dataset == "trec" else "label"
+            label_field = "coarse_label" if dataset == "trec" else "sentiment" if dataset == "sentiment140" else "label"
             label = row[label_field]
             if dataset == "trec":
                 label = ["ABBR", "ENTY", "DESC", "HUM", "LOC", "NUM"].index(label)
+            elif dataset == "sentiment140":
+                label = {0: 0, 4: 1}.get(int(label), -1)
+            elif dataset == "yelp":
+                label = 0 if int(label) in (0, 1) else 1 if int(label) in (3, 4) else -1
+            if label < 0:
+                continue
+            if dataset == "imdb" and len(text) > 300:
+                continue
+            if dataset == "amazon" and len(text) > 60:
+                continue
+            if dataset == "yelp" and len(text) > 250:
+                continue
             records.append({"id": f"{dataset}:{split}:{index}", "text": text,
                             "label": int(label), "source_split": split})
         return records
@@ -199,7 +222,7 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
                 "source_fingerprints": {"train": source_train._fingerprint, "dev": getattr(source_dev, "_fingerprint", None), "eval": source_eval._fingerprint},
                 "source_dataset_version": str(source_train.info.version),
                 "eval_source_split": eval_split,
-                "preprocessing": "IMDB br tags to spaces; no length filtering; normalized-text dedup eval > dev > train",
+                "preprocessing": "Dataset-specific paper filters; IMDB br tags to spaces; normalized-text dedup eval > dev > train",
                 "deduplication_limit": "Exact normalized text only; related SST phrase fragments may remain",
                 "removed": removed, "counts_before": {k: len(v) for k, v in raw.items()},
                 "counts_after": {k: len(v) for k, v in splits.items()},
@@ -230,7 +253,8 @@ def condition_specs(k: int = 32) -> list[dict]:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", choices=["sst2", "imdb", "ag_news", "emotion", "trec"], required=True)
+    parser.add_argument("--dataset", choices=["sst2", "cola", "imdb", "sentiment140", "amazon", "yelp",
+                                                    "ag_news", "emotion", "trec"], required=True)
     parser.add_argument("--output-dir", default="artifacts/data")
     parser.add_argument("--seed", type=int, default=1729)
     args = parser.parse_args()

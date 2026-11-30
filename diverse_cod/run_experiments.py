@@ -31,7 +31,8 @@ def score_data(dataset, splits, config):
     cfg = dataset_config(config, dataset)
     folder = Path(cfg['artifacts_dir']) / 'scored' / dataset
     folder.mkdir(parents=True, exist_ok=True)
-    anchors = {seed: nested_anchors(splits['train'], seed, 64) for seed in config['seeds']}
+    max_anchors = max(config['budgets'])
+    anchors = {seed: nested_anchors(splits['train'], seed, max_anchors) for seed in config['seeds']}
     # TeacherScorer's text/revision/config cache verifies its own provenance.
     with TeacherScorer(config['teacher_models'][dataset], cfg) as scorer:
         evaluation = scorer.score(splits['eval'], include_representation=False)
@@ -66,7 +67,7 @@ def sanitized_pools(pools, anchors, splits):
     return result
 
 
-def generate_pools(dataset, seed, anchors, splits, config):
+def generate_pools(dataset, seed, anchors, splits, config, conditions=None):
     from .generate import generate_candidates
     from .validate_cfe import validate_candidates
     cfg = dataset_config(config, dataset)
@@ -81,6 +82,8 @@ def generate_pools(dataset, seed, anchors, splits, config):
     requirements = {}
     for budget in config['budgets']:
         for spec in condition_specs(budget):
+            if conditions and spec['name'] not in conditions:
+                continue
             if spec['cfe_per_anchor']:
                 for a in anchors[:spec['original_count']]:
                     requirements[a['id']] = max(requirements.get(a['id'], 0), spec['cfe_per_anchor'])
@@ -92,8 +95,11 @@ def generate_pools(dataset, seed, anchors, splits, config):
         pools.update(new)
         validated = validate_candidates(all_anchors, pools, cfg['teacher_models'][dataset], validation_dir, cfg)
         validated = sanitized_pools(validated, anchors, splits)
-        needed = [a for a in all_anchors if len(eligible_pool(a, validated.get(a['id'], []))) < requirements[a['id']]]
-        counts = {a['id']: {'required': requirements[a['id']], 'eligible': len(eligible_pool(a, validated.get(a['id'], [])))} for a in all_anchors}
+        require_flip = cfg.get('require_teacher_flip', True)
+        needed = [a for a in all_anchors if len(eligible_pool(
+            a, validated.get(a['id'], []), require_flip)) < requirements[a['id']]]
+        counts = {a['id']: {'required': requirements[a['id']], 'eligible': len(eligible_pool(
+            a, validated.get(a['id'], []), require_flip))} for a in all_anchors}
         write_json(validation_dir / 'feasibility.json', {'seed': seed, 'rounds_completed': round_index+1, 'counts': counts})
         if not needed:
             break
@@ -102,14 +108,17 @@ def generate_pools(dataset, seed, anchors, splits, config):
     return validated
 
 
-def build_condition(anchors, pools, spec, seed):
+def build_condition(anchors, pools, spec, seed, require_teacher_flip=True):
     originals = anchors[:spec['original_count']]
     records = copy.deepcopy(originals)
     metadata = []
     for index, anchor in enumerate(originals):
         if spec['cfe_per_anchor']:
             chosen, meta = select_candidates(anchor, pools.get(anchor['id'], []), spec['cfe_per_anchor'],
-                                             spec['method'], seed=seed * 1009 + index)
+                                             spec['method'], seed=seed * 1009 + index,
+                                             require_teacher_flip=require_teacher_flip)
+            if not require_teacher_flip:
+                chosen = [dict(row, label=int(row['requested_label'])) for row in chosen]
             records.extend(copy.deepcopy(chosen))
             metadata.append(meta)
     if len(records) != spec['total_count']:
@@ -155,7 +164,7 @@ def run(config, stage='all', conditions=None):
             continue
         if dataset != 'sst2' and not (Path(config['teacher_models'][dataset]) / 'config.json').exists():
             from .train_teacher import train_teacher
-            train_teacher(dataset, splits, config)
+            train_teacher(dataset, splits, dataset_config(config, dataset))
         anchors_by_seed, evaluation = score_data(dataset, splits, config)
         if stage == 'teacher':
             continue
@@ -171,7 +180,7 @@ def run(config, stage='all', conditions=None):
             if stage == 'kd':
                 continue
             if stage in ('all', 'generate'):
-                pools = generate_pools(dataset, seed, anchors, splits, config)
+                pools = generate_pools(dataset, seed, anchors, splits, config, conditions)
             else:
                 path = Path(config['artifacts_dir']) / 'validated' / dataset / f'seed{seed}' / 'eligible_pools.json'
                 pools = read_json(path)['pools'] if path.exists() else {}
@@ -185,7 +194,9 @@ def run(config, stage='all', conditions=None):
                         continue
                     if stage == 'select':
                         try:
-                            records, selection = build_condition(anchors, pools, spec, seed)
+                            records, selection = build_condition(
+                                anchors, pools, spec, seed,
+                                require_teacher_flip=cfg.get('require_teacher_flip', True))
                             out = root / dataset / f'k{budget}' / f'seed{seed}' / spec['name']
                             write_json(out / 'selection.json', {'records': records, 'selection': selection})
                         except InsufficientCandidates as error:
@@ -203,7 +214,9 @@ def _train_one(dataset,budget,seed,anchors,pools,evaluation,spec,config,statuses
     key = (dataset,budget,seed,spec['name'])
     out = Path(config['results_dir']) / dataset / f'k{budget}' / f'seed{seed}' / spec['name']
     try:
-        records, selection = build_condition(anchors,pools,spec,seed)
+        records, selection = build_condition(
+            anchors, pools, spec, seed,
+            require_teacher_flip=config.get('require_teacher_flip', True))
         metadata = dict(dataset=dataset,budget=budget,seed=seed,condition=spec['name'],
                         real_count=spec['original_count'],total_count=len(records),selection=selection)
         write_json(out / 'selection.json', {'training_ids': [r['id'] for r in records], 'selection': selection})
@@ -227,7 +240,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',default='diverse_cod/config/primary.json')
     parser.add_argument('--stage',choices=['all','prepare','teacher','kd','generate','select','train','analyze'],default='all')
-    parser.add_argument('--datasets',nargs='+',choices=['sst2','imdb','ag_news','emotion','trec'])
+    parser.add_argument('--datasets',nargs='+',choices=['sst2','cola','imdb','sentiment140','amazon','yelp',
+                                                       'ag_news','emotion','trec'])
     parser.add_argument('--seeds',nargs='+',type=int)
     parser.add_argument('--budgets',nargs='+',type=int,choices=[16,32,64])
     parser.add_argument('--conditions',nargs='+')

@@ -19,7 +19,8 @@ class InsufficientCandidates(ValueError):
     """The eligible pool cannot satisfy a requested distinct-example budget."""
 
 
-def _pool(anchor: dict, candidates: list[dict], tolerance: float = 1e-8):
+def _pool(anchor: dict, candidates: list[dict], tolerance: float = 1e-8,
+          require_teacher_flip: bool = True):
     base = np.asarray(anchor["representation"], dtype=np.float64)
     if base.ndim != 1 or not len(base) or not np.isfinite(base).all():
         raise ValueError("Anchor representation must be a finite nonempty vector")
@@ -32,11 +33,16 @@ def _pool(anchor: dict, candidates: list[dict], tolerance: float = 1e-8):
         reason = None
         key = normalize_text(candidate["text"])
         prediction = candidate.get("teacher_prediction")
-        if candidate.get("valid") is False:
+        nominal_teacher_failure = candidate.get("rejection_reason") in {
+            "teacher_nonflip", "wrong_target_class"}
+        if candidate.get("valid") is False and not (
+                not require_teacher_flip and nominal_teacher_failure):
             reason = "validation_failure"
-        elif not isinstance(prediction, int) or prediction < 0 or prediction == anchor["teacher_prediction"]:
+        elif require_teacher_flip and (
+                not isinstance(prediction, int) or prediction < 0 or
+                prediction == anchor["teacher_prediction"]):
             reason = "not_teacher_flip"
-        elif candidate.get("label", prediction) != prediction:
+        elif require_teacher_flip and candidate.get("label", prediction) != prediction:
             reason = "label_prediction_mismatch"
         elif not key:
             reason = "empty"
@@ -70,9 +76,10 @@ def _pool(anchor: dict, candidates: list[dict], tolerance: float = 1e-8):
     return accepted, matrix, dict(rejected)
 
 
-def eligible_pool(anchor: dict, candidates: list[dict]) -> list[dict]:
+def eligible_pool(anchor: dict, candidates: list[dict],
+                  require_teacher_flip: bool = True) -> list[dict]:
     """Return the one common pool used by both random and diverse methods."""
-    return _pool(anchor, candidates)[0]
+    return _pool(anchor, candidates, require_teacher_flip=require_teacher_flip)[0]
 
 
 def direction_statistics(directions) -> dict:
@@ -103,7 +110,8 @@ def _example_statistics(records: list[dict]) -> dict:
 
 
 def select_candidates(anchor: dict, candidates: list[dict], n: int,
-                      method: str = "diverse", seed: int = 0) -> tuple[list[dict], dict]:
+                      method: str = "diverse", seed: int = 0,
+                      require_teacher_flip: bool = True) -> tuple[list[dict], dict]:
     """Select without replacement, with stable ID ties and explicit infeasibility.
 
     Greedy starts at the lexicographically first eligible ID. At every next step,
@@ -115,7 +123,8 @@ def select_candidates(anchor: dict, candidates: list[dict], n: int,
         raise ValueError("n must be nonnegative")
     if method not in ("random", "diverse"):
         raise ValueError("method must be random or diverse")
-    pool, directions, rejected = _pool(anchor, candidates)
+    pool, directions, rejected = _pool(
+        anchor, candidates, require_teacher_flip=require_teacher_flip)
     if len(pool) < n:
         raise InsufficientCandidates(f"Anchor {anchor['id']}: requested {n}, eligible {len(pool)}; rejected {rejected}")
     if method == "random":
