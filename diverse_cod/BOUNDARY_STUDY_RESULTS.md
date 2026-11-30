@@ -68,7 +68,12 @@ Untouched test accuracy / macro-F1 was 94.92 / 94.92 for AG News, 92.95 / 88.36
 for Emotion, and 97.20 / 95.85 for TREC. Dataset source revisions, deduplication,
 split hashes, teacher histories, every generation attempt, rejection reason,
 teacher logit, representation, selection, prediction, and run status are retained
-under `artifacts/boundary_study` and `results/boundary_study`.
+in the original local `artifacts/boundary_study` working archive and committed
+`results/boundary_study` records. The portable
+[evidence package](../evidence/README.md) includes dataset/teacher manifests,
+qualitative audits, diagnostics, saved predictions, and exact student replay
+inputs. Full teacher weights and representation caches are regenerated, not
+included in Git. See the [artifact guide](../docs/DATA_AND_ARTIFACTS.md).
 
 ## Interpretation
 

@@ -46,3 +46,30 @@ def test_duplicate_experiment_cannot_be_silently_aggregated(tmp_path):
 def test_nonfinite_or_empty_results_rejected():
     with pytest.raises(ValueError): summarize([])
     with pytest.raises(ValueError): summarize([float("nan")])
+
+
+def test_new_expected_seed_set_controls_missing_and_pairing_fields(tmp_path, monkeypatch):
+    import csv
+    import diverse_cod.analyze as analysis
+    rows = []
+    for seed in range(5, 10):
+        for condition, accuracy in [("random_8", .65), ("diverse_8", .7)]:
+            row = dict(dataset="sst2", budget=32, seed=seed, condition=condition,
+                       real_count=8, total_count=32, accuracy=accuracy, macro_f1=.6,
+                       agreement=.8, status="completed")
+            rows.append(row)
+            path = tmp_path / "runs" / f"seed{seed}" / condition
+            path.mkdir(parents=True)
+            (path / "metrics.json").write_text(json.dumps(row))
+    assert not paired_comparisons(rows)[0]["complete_primary_pairing"]
+    monkeypatch.setattr(analysis, "_figures", lambda *args: [])
+    output = tmp_path / "analysis"
+    analysis.analyze_results(tmp_path / "runs", output, expected_seeds=range(5, 10))
+    with (output / "summary.csv").open() as handle:
+        assert all(row["missing_primary_seeds"] == "[]" for row in csv.DictReader(handle))
+    with (output / "paired_comparisons.csv").open() as handle:
+        pair, = csv.DictReader(handle)
+    assert pair["complete_primary_pairing"] == "True"
+    assert json.loads(pair["paired_seeds"]) == [5, 6, 7, 8, 9]
+    assert float(pair["mean"]) == pytest.approx(.05)
+    assert "Expected primary seeds: 5, 6, 7, 8, 9." in (output / "results.md").read_text()

@@ -1,5 +1,11 @@
 # Original repository and method audit
 
+**Historical audit:** this records the pre-implementation review and proposed
+choices, not the final branch status. Later experiments adopted the short-review
+filters described in the [current data guide](../docs/DATA_AND_ARTIFACTS.md),
+including IMDB ≤300 characters. Use the [research report](research_report.md)
+and [execution status](execution_status.md) for completed work.
+
 Audited 2026-11-05, before implementation. Original Git revision:
 `355b1f0167919d6fc2f31335196726557601c78b` (clean `main`).
 

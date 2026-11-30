@@ -1,4 +1,5 @@
 """Verify real forward/backward CUDA operations and native Blackwell support."""
+import argparse
 import json
 import platform
 import subprocess
@@ -7,6 +8,10 @@ from .utils import write_json
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', default='runs/environment/cuda_smoke.json',
+                        help='Write new environment checks outside published results')
+    args = parser.parse_args()
     import torch
     assert torch.cuda.is_available(), 'CUDA is unavailable; do not substitute CPU experiments.'
     torch.cuda.set_device(0)
@@ -26,7 +31,7 @@ def main():
                bf16=torch.cuda.is_bf16_supported(), elapsed_seconds=time.perf_counter()-t,
                peak_vram_bytes=torch.cuda.max_memory_allocated(), loss=y.item(),
                driver=subprocess.check_output(['nvidia-smi','--query-gpu=driver_version','--format=csv,noheader'],text=True).strip())
-    write_json('results/environment/cuda_smoke.json', out)
+    write_json(args.output, out)
     print(json.dumps(out, indent=2))
 
 if __name__ == '__main__':

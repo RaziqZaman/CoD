@@ -16,7 +16,7 @@ import random
 import re
 import unicodedata
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 def normalize_text(text: str) -> str:
@@ -75,10 +75,13 @@ def deduplicate_splits(splits: dict[str, list[dict]]) -> tuple[dict, dict]:
     return cleaned, removed
 
 
-def split_training(records: list[dict], seed: int = 1729, dev_size: int = 1000) -> tuple[list, list]:
-    """Select a proportionally stratified development set from training only."""
+def split_training(records: list[dict], seed: int = 1729, dev_size: int = 1000,
+                   dev_sampling: str = 'proportional') -> tuple[list, list]:
+    """Select development records using the study's explicitly versioned allocation."""
     if dev_size < 0:
         raise ValueError("dev_size must be nonnegative")
+    if dev_sampling not in ('balanced', 'proportional'):
+        raise ValueError('dev_sampling must be balanced or proportional')
     labels = sorted({r["label"] for r in records})
     if labels != list(range(len(labels))) or len(labels) < 2:
         raise ValueError("Training labels must be contiguous class IDs starting at zero")
@@ -86,12 +89,19 @@ def split_training(records: list[dict], seed: int = 1729, dev_size: int = 1000) 
                 for label in labels}
     rng = random.Random(seed)
     train, dev = [], []
-    raw_counts = {label: dev_size * len(by_label[label]) / len(records) for label in labels}
-    allocations = {label: int(raw_counts[label]) for label in labels}
-    remainder = dev_size - sum(allocations.values())
-    order = sorted(labels, key=lambda value: (-(raw_counts[value] - allocations[value]), value))
-    for label in order[:remainder]:
-        allocations[label] += 1
+    if dev_sampling == 'balanced':
+        if labels != [0, 1] or dev_size % 2:
+            raise ValueError('Historical balanced sampling requires binary labels and an even dev_size')
+        # Original primary sampler (9b38edd): equal class counts, followed by
+        # the same sequential seeded shuffles and sorted output as below.
+        allocations = {label: dev_size // 2 for label in labels}
+    else:
+        raw_counts = {label: dev_size * len(by_label[label]) / len(records) for label in labels}
+        allocations = {label: int(raw_counts[label]) for label in labels}
+        remainder = dev_size - sum(allocations.values())
+        order = sorted(labels, key=lambda value: (-(raw_counts[value] - allocations[value]), value))
+        for label in order[:remainder]:
+            allocations[label] += 1
     for label in labels:
         pool = by_label[label]
         count = allocations[label]
@@ -127,24 +137,34 @@ def nested_anchors(records: list[dict], seed: int, max_count: int = 64) -> list[
 
 
 def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
-                 dev_size: int = 1000, revision: str | None = None) -> dict[str, list[dict]]:
+                 dev_size: int = 1000, revision: str | None = None,
+                 dev_sampling: str = 'proportional') -> dict[str, list[dict]]:
     """Download public data once and cache prepared records with provenance.
 
-    IMDB HTML line break tags become spaces; other text is unchanged. No length
-    filtering occurs here; token truncation belongs to the recorded model config.
+    IMDB HTML line break tags become spaces. Paper-style character filters keep
+    IMDB <=300, Amazon <=60, and Yelp <=250 characters; model token truncation
+    is a separate configured step.
     A cache created with another split seed/revision is rejected, never reused.
     """
     supported = ("sst2", "cola", "imdb", "sentiment140", "amazon", "yelp",
                  "ag_news", "emotion", "trec")
     if dataset not in supported:
         raise ValueError(f"dataset must be one of {supported}")
+    if dev_sampling not in ('balanced', 'proportional'):
+        raise ValueError('dev_sampling must be balanced or proportional')
     folder = Path(output_dir) / dataset
     data_path, manifest_path = folder / "splits.json", folder / "manifest.json"
     parameters = {"schema_version": SCHEMA_VERSION, "dataset": dataset,
-                  "split_seed": seed, "dev_size": dev_size, "requested_revision": revision}
+                  "split_seed": seed, "dev_size": dev_size, "requested_revision": revision,
+                  "dev_sampling": dev_sampling}
     if data_path.exists() and manifest_path.exists():
         manifest = json.loads(manifest_path.read_text())
-        if manifest["parameters"] != parameters:
+        cached_parameters = dict(manifest['parameters'])
+        # Historical manifests requested a mutable head but recorded its exact
+        # resolved SHA. A newly explicit pin may reuse that identical dataset.
+        if revision and revision == manifest.get('source_revision'):
+            cached_parameters['requested_revision'] = revision
+        if cached_parameters != parameters:
             raise ValueError(f"Data cache configuration mismatch at {folder}; use a new output directory")
         splits = json.loads(data_path.read_text())
         if _digest(splits) != manifest["splits_sha256"]:
@@ -168,7 +188,10 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
     # Resolve the mutable Hub revision before downloading and record its commit.
     from huggingface_hub import HfApi
     requested_source_revision = revision or ("refs/pr/6" if dataset == "sentiment140" else None)
-    resolved_revision = HfApi().dataset_info(source, revision=requested_source_revision).sha if requested_source_revision else HfApi().dataset_info(source).sha
+    if requested_source_revision and re.fullmatch(r'[0-9a-f]{40}', requested_source_revision):
+        resolved_revision = requested_source_revision
+    else:
+        resolved_revision = HfApi().dataset_info(source, revision=requested_source_revision).sha
     kwargs = {"revision": resolved_revision}
     # Request only labeled splits. A datasets builder may internally materialize
     # other splits, but no GLUE test or IMDB unsupervised records are accessed.
@@ -213,7 +236,7 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
         return records
 
     if source_dev is None:
-        train, dev = split_training(convert(source_train, "train"), seed, dev_size)
+        train, dev = split_training(convert(source_train, "train"), seed, dev_size, dev_sampling)
     else:
         train, dev = convert(source_train, "train"), convert(source_dev, "validation")
     raw = {"train": train, "dev": dev, "eval": convert(source_eval, eval_split)}
@@ -222,6 +245,7 @@ def prepare_data(dataset: str, output_dir: str | Path, seed: int = 1729,
                 "source_fingerprints": {"train": source_train._fingerprint, "dev": getattr(source_dev, "_fingerprint", None), "eval": source_eval._fingerprint},
                 "source_dataset_version": str(source_train.info.version),
                 "eval_source_split": eval_split,
+                "development_sampling": 'official validation' if source_dev is not None else dev_sampling,
                 "preprocessing": "Dataset-specific paper filters; IMDB br tags to spaces; normalized-text dedup eval > dev > train",
                 "deduplication_limit": "Exact normalized text only; related SST phrase fragments may remain",
                 "removed": removed, "counts_before": {k: len(v) for k, v in raw.items()},
@@ -257,8 +281,9 @@ def main():
                                                     "ag_news", "emotion", "trec"], required=True)
     parser.add_argument("--output-dir", default="artifacts/data")
     parser.add_argument("--seed", type=int, default=1729)
+    parser.add_argument('--dev-sampling', choices=['balanced', 'proportional'], default='proportional')
     args = parser.parse_args()
-    splits = prepare_data(args.dataset, args.output_dir, args.seed)
+    splits = prepare_data(args.dataset, args.output_dir, args.seed, dev_sampling=args.dev_sampling)
     print(json.dumps({k: len(v) for k, v in splits.items()}))
 
 

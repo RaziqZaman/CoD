@@ -19,8 +19,9 @@ instruction-tuned 1.5--3.8B model families.
   random-8 (8 originals plus three randomly selected CFEs each), and diverse-8
   (the same anchors and candidate pools, selecting three CFEs by max-min teacher
   representation direction). Every condition has 32 student examples.
-- Each CFE anchor receives 16 generated candidates. Random-8 and diverse-8 see
-  the identical surface-valid pool. Requested counterfactual labels provide the
+- Each CFE anchor receives 16 initial generated candidates. A targeted retry can
+  increase this to 32. Random-8 and diverse-8 see the identical final eligible
+  pool. Requested counterfactual labels provide the
   main paper-style supervision; frozen-teacher agreement remains diagnostic.
 
 ## Generator-quality reporting
@@ -38,3 +39,16 @@ Report all generators and datasets. Primary contrasts are CoD minus KD and
 diverse-8 minus its matched random-8 control, paired by dataset and seed. Also
 report diverse-8 minus regular CoD. No generator or dataset is dropped because
 of an unfavorable result; infeasibility and majority-class collapse are results.
+
+## Executed scope and handoff
+
+There are 472/480 completed metric records; eight paired random/diverse cells
+are infeasible. The [results report](../results/generator_suite/analysis/RESULTS.md)
+and [generated catalog](../results/handoff/headline_results.md) account for all
+conditions, including ties. The handoff analysis reports nominal Wilcoxon
+p-values and Holm-adjusted values across the four generators; none passes .05
+after that correction. These are exploratory comparisons.
+
+Compact candidate diagnostics are included in the
+[evidence package](../evidence/README.md), so quality summaries can be regenerated
+without the original working pools. See [commands](../reports/reproducibility.md).

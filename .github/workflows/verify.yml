@@ -1,0 +1,26 @@
+name: Verify research handoff
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+      - name: Install CPU test environment
+        run: bash scripts/setup_diverse_cod.sh --cpu-tests
+      - name: Software tests
+        run: .venv-tests/bin/python -m pytest diverse_cod/tests -q
+      - name: Evidence, metrics, links and upload size
+        run: .venv-tests/bin/python scripts/verify_handoff.py --metrics
+      - name: Rebuild published analyses
+        run: |
+          .venv-tests/bin/python -m diverse_cod.analyze_generator_suite --section all
+          .venv-tests/bin/python -m diverse_cod.summarize_studies
+          git diff --exit-code -- results/generator_suite/analysis results/handoff

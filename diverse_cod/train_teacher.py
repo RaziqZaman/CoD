@@ -34,11 +34,12 @@ def train_teacher(dataset, splits, config):
         return output
     seed_all(42)
     base_model = config.get("teacher_base_model", "microsoft/deberta-v3-base")
-    label_names = config["dataset_settings"][dataset]["label_names"] if "dataset_settings" in config else ["negative", "positive"]
+    label_names = config.get('dataset_settings', {}).get(dataset, {}).get('label_names', ['negative', 'positive'])
     num_labels = len(label_names)
-    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    revision = config.get('teacher_base_revision')
+    tokenizer = AutoTokenizer.from_pretrained(base_model, revision=revision)
     model = AutoModelForSequenceClassification.from_pretrained(
-        base_model, num_labels=num_labels).cuda()
+        base_model, revision=revision, num_labels=num_labels).cuda()
     model.config.id2label = {index: name for index, name in enumerate(label_names)}
     model.config.label2id = {name: index for index, name in enumerate(label_names)}
     collator = DataCollatorWithPadding(tokenizer, pad_to_multiple_of=8)
@@ -89,6 +90,7 @@ def train_teacher(dataset, splits, config):
     model.save_pretrained(output); tokenizer.save_pretrained(output)
     write_json(output / "training_manifest.json", {
         "dataset": dataset, "base_model": base_model, "label_names": label_names,
+        "base_model_revision": getattr(model.config, '_commit_hash', None) or revision,
         "source_train_count": len(source_train), "train_count": len(train_rows),
         "train_cap": max_train_samples, "train_cap_shuffle_seed": 0,
         "dev_count": len(splits["dev"]),
@@ -106,9 +108,13 @@ def main():
     parser.add_argument("--config", default="diverse_cod/config/primary.json")
     args = parser.parse_args()
     from .data import prepare_data
-    config = read_json(args.config)
+    from .run_experiments import dataset_config, load_config
+    config = load_config(args.config)
+    cfg = dataset_config(config, args.dataset)
     splits = prepare_data(args.dataset, Path(config["artifacts_dir"]) / "data",
-                          config["split_seed"], config["dataset_settings"].get(args.dataset, {}).get("dev_size", config["dev_size"]))
+                          config["split_seed"], config.get("dataset_settings", {}).get(args.dataset, {}).get("dev_size", config["dev_size"]),
+                          revision=config.get('dataset_revisions', {}).get(args.dataset),
+                          dev_sampling=cfg.get('dev_sampling', 'proportional'))
     train_teacher(args.dataset, splits, config)
 
 

@@ -13,14 +13,79 @@ from .data import condition_specs, nested_anchors, normalize_text, prepare_data
 from .select import InsufficientCandidates, eligible_pool, select_candidates
 
 
+def _merge_config(base, overlay):
+    result = copy.deepcopy(base)
+    for key, value in overlay.items():
+        if key != 'extends':
+            result[key] = (_merge_config(result[key], value)
+                           if isinstance(value, dict) and isinstance(result.get(key), dict)
+                           else copy.deepcopy(value))
+    return result
+
+
+def load_config(path, _parents=()):
+    """Resolve relative inheritance recursively; mappings merge and lists replace."""
+    path = Path(path).resolve()
+    if path in _parents:
+        raise ValueError('Config inheritance cycle: ' + ' -> '.join(map(str, (*_parents, path))))
+    config = read_json(path)
+    if not isinstance(config, dict):
+        raise ValueError(f'Config must be a JSON object: {path}')
+    parent = config.get('extends')
+    if parent is None:
+        return config
+    if not isinstance(parent, str) or not parent:
+        raise ValueError(f'extends must name a config file: {path}')
+    return _merge_config(load_config(path.parent / parent, (*_parents, path)), config)
+
+
+def override_output_dirs(config, results_dir=None, artifacts_dir=None):
+    """Isolate a rerun, including teachers shared with another original suite."""
+    config = copy.deepcopy(config)
+    if results_dir is not None:
+        config['results_dir'] = str(results_dir)
+    if artifacts_dir is not None:
+        old_root = Path(config['artifacts_dir'])
+        config['artifacts_dir'] = str(artifacts_dir)
+        for dataset, model in config.get('teacher_models', {}).items():
+            path = Path(model)
+            local = (path.is_absolute() or path.is_relative_to(old_root)
+                     or path.is_relative_to(Path('artifacts')) or path.is_dir()
+                     or model.startswith(('./', '../')))
+            if local:
+                config['teacher_models'][dataset] = str(Path(artifacts_dir) / 'teachers' / dataset)
+    return config
+
+
+def valid_budget(value):
+    value = int(value)
+    if value < 8 or value % 8:
+        raise ValueError('budgets must be positive multiples of eight, at least 8')
+    return value
+
+
+def selected_conditions(config, conditions=None):
+    for field in ('datasets', 'budgets', 'seeds'):
+        values = config.get(field)
+        if not isinstance(values, list) or not values or len(values) != len(set(values)):
+            raise ValueError(f'{field} must be a nonempty list without duplicates')
+    if any(not isinstance(seed, int) or isinstance(seed, bool) or seed < 0 for seed in config['seeds']):
+        raise ValueError('seeds must be nonnegative integers')
+    selected = conditions if conditions is not None else config.get('conditions')
+    known = {spec['name'] for budget in config['budgets'] for spec in condition_specs(valid_budget(budget))}
+    if selected is not None:
+        unknown = set(selected) - known
+        if not selected or unknown:
+            raise ValueError(f'Unknown or empty conditions: {sorted(unknown)}; available: {sorted(known)}')
+    return selected
+
+
 def dataset_config(config, dataset):
     cfg = copy.deepcopy(config)
     cfg.update(copy.deepcopy(cfg.get('dataset_settings', {}).get(dataset, {})))
     if dataset in cfg.get('teacher_revisions', {}):
         cfg['teacher_revision'] = cfg['teacher_revisions'][dataset]
     cfg['teacher_cache_dir'] = str(Path(cfg['artifacts_dir']) / 'teacher_cache' / dataset)
-    if dataset == 'imdb':
-        cfg['generation_max_new_tokens'] = 768
     return cfg
 
 
@@ -70,10 +135,13 @@ def sanitized_pools(pools, anchors, splits):
 def generate_pools(dataset, seed, anchors, splits, config, conditions=None):
     from .generate import generate_candidates
     from .validate_cfe import validate_candidates
+    conditions = selected_conditions(config, conditions)
     cfg = dataset_config(config, dataset)
     generation_dir = Path(cfg['artifacts_dir']) / 'generation' / dataset
     validation_dir = Path(cfg['artifacts_dir']) / 'validated' / dataset / f'seed{seed}'
-    signature = fingerprint({'config': config_fingerprint(cfg), 'anchors': anchors, 'budgets': config['budgets']})
+    signature = fingerprint({'config': config_fingerprint(cfg), 'anchors': anchors,
+                             'budgets': config['budgets'],
+                             'conditions': sorted(conditions) if conditions is not None else None})
     final = validation_dir / 'eligible_pools.json'
     if final.exists():
         saved = read_json(final)
@@ -138,8 +206,11 @@ def build_condition(anchors, pools, spec, seed, require_teacher_flip=True):
 
 
 def run(config, stage='all', conditions=None):
-    from .distill import distill
+    conditions = selected_conditions(config, conditions)
     root = Path(config['results_dir'])
+    if stage == 'analyze':
+        from .analyze import analyze_results
+        return analyze_results(root, root / 'analysis', expected_seeds=config['seeds'])
     root.mkdir(parents=True, exist_ok=True)
     status_path = root / 'status.json'
     statuses = read_json(status_path) if status_path.exists() else {'runs': []}
@@ -148,18 +219,21 @@ def run(config, stage='all', conditions=None):
         for budget in config['budgets']:
             for seed in config['seeds']:
                 for spec in condition_specs(budget):
+                    if conditions and spec['name'] not in conditions:
+                        continue
                     key = (dataset, budget, seed, spec['name'])
                     by_key.setdefault(key, dict(dataset=dataset,budget=budget,seed=seed,condition=spec['name'],status='pending'))
     def status_save():
-        write_json(status_path, {'runs': list(by_key.values()), 'config': config})
+        write_json(status_path, {'runs': list(by_key.values()), 'config': config,
+                                'requested_conditions': conditions})
     status_save()
     write_json(root / 'config.json', config)
-    if stage == 'analyze':
-        from .analyze import analyze_results
-        return analyze_results(root, root / 'analysis')
     for dataset in config['datasets']:
         cfg = dataset_config(config, dataset)
-        splits = prepare_data(dataset, Path(config['artifacts_dir']) / 'data', seed=config['split_seed'], dev_size=cfg.get('dev_size', config['dev_size']))
+        splits = prepare_data(dataset, Path(config['artifacts_dir']) / 'data', seed=config['split_seed'],
+                              dev_size=cfg.get('dev_size', config['dev_size']),
+                              revision=config.get('dataset_revisions', {}).get(dataset),
+                              dev_sampling=cfg.get('dev_sampling', 'proportional'))
         if stage == 'prepare':
             continue
         if dataset != 'sst2' and not (Path(config['teacher_models'][dataset]) / 'config.json').exists():
@@ -179,7 +253,11 @@ def run(config, stage='all', conditions=None):
                     _train_one(dataset, budget, seed, anchors, {}, evaluation, spec, config, by_key, status_save)
             if stage == 'kd':
                 continue
-            if stage in ('all', 'generate'):
+            needs_cfe = any(spec['cfe_per_anchor'] and (not conditions or spec['name'] in conditions)
+                            for budget in config['budgets'] for spec in condition_specs(budget))
+            if not needs_cfe:
+                pools = {}
+            elif stage in ('all', 'generate'):
                 pools = generate_pools(dataset, seed, anchors, splits, config, conditions)
             else:
                 path = Path(config['artifacts_dir']) / 'validated' / dataset / f'seed{seed}' / 'eligible_pools.json'
@@ -206,23 +284,24 @@ def run(config, stage='all', conditions=None):
                         _train_one(dataset,budget,seed,anchors,pools,evaluation,spec,config,by_key,status_save)
     if stage in ('all', 'train'):
         from .analyze import analyze_results
-        analyze_results(root, root / 'analysis')
+        analyze_results(root, root / 'analysis', expected_seeds=config['seeds'])
 
 
 def _train_one(dataset,budget,seed,anchors,pools,evaluation,spec,config,statuses,save_status):
     from .distill import distill
+    cfg = dataset_config(config, dataset)
     key = (dataset,budget,seed,spec['name'])
     out = Path(config['results_dir']) / dataset / f'k{budget}' / f'seed{seed}' / spec['name']
     try:
         records, selection = build_condition(
             anchors, pools, spec, seed,
-            require_teacher_flip=config.get('require_teacher_flip', True))
+            require_teacher_flip=cfg.get('require_teacher_flip', True))
         metadata = dict(dataset=dataset,budget=budget,seed=seed,condition=spec['name'],
                         real_count=spec['original_count'],total_count=len(records),selection=selection)
         write_json(out / 'selection.json', {'training_ids': [r['id'] for r in records], 'selection': selection})
         statuses[key].update(status='running')
         save_status()
-        metrics = distill(records,evaluation,dataset_config(config,dataset),out,metadata)
+        metrics = distill(records,evaluation,cfg,out,metadata)
         statuses[key].update(status='completed',accuracy=metrics['accuracy'])
         statuses[key].pop('error',None)
     except InsufficientCandidates as error:
@@ -243,18 +322,20 @@ def main():
     parser.add_argument('--datasets',nargs='+',choices=['sst2','cola','imdb','sentiment140','amazon','yelp',
                                                        'ag_news','emotion','trec'])
     parser.add_argument('--seeds',nargs='+',type=int)
-    parser.add_argument('--budgets',nargs='+',type=int,choices=[16,32,64])
+    parser.add_argument('--budgets',nargs='+',type=valid_budget)
     parser.add_argument('--conditions',nargs='+')
+    parser.add_argument('--results-dir',help='Write rerun results to a separate directory')
+    parser.add_argument('--artifacts-dir',help='Use separate data, generation caches, and local teachers')
     args=parser.parse_args()
-    config=read_json(args.config)
-    if "extends" in config:
-        overlay = config
-        config = read_json(Path(args.config).parent / overlay["extends"])
-        config.update({k: v for k, v in overlay.items() if k != "extends"})
+    config=load_config(args.config)
     for field in ['datasets','seeds','budgets']:
         if getattr(args,field) is not None:
             config[field]=getattr(args,field)
-    run(config,args.stage,args.conditions)
+    config=override_output_dirs(config,args.results_dir,args.artifacts_dir)
+    try:
+        run(config,args.stage,args.conditions)
+    except ValueError as error:
+        parser.error(str(error))
 
 if __name__=='__main__':
     main()

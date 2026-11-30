@@ -51,6 +51,21 @@ def test_dev_selection_is_only_from_train():
     assert split_training(list(reversed(records)), 8, 10) == (train, dev)
 
 
+def test_historical_balanced_dev_sampling_is_distinct_from_later_proportional_sampling():
+    records = [record(i, 0 if i < 20 else 1) for i in range(100)]
+    train, balanced = split_training(records, 1729, 10, dev_sampling='balanced')
+    # Independently recovered from split_training in commit 9b38edd.
+    assert [row['id'] for row in balanced] == ['15', '17', '2', '22', '52', '7', '76', '8', '87', '89']
+    assert sum(row['label'] for row in balanced) == 5
+    assert {row['id'] for row in train}.isdisjoint(row['id'] for row in balanced)
+    _, proportional = split_training(records, 1729, 10, dev_sampling='proportional')
+    assert sum(row['label'] for row in proportional) == 8
+    with pytest.raises(ValueError, match='even dev_size'):
+        split_training(records, 1729, 9, dev_sampling='balanced')
+    with pytest.raises(ValueError, match='dev_sampling'):
+        split_training(records, 1729, 10, dev_sampling='typo')
+
+
 def test_multiclass_splits_anchors_and_metrics():
     records = [record(i, i % 3) for i in range(90)]
     train, dev = split_training(records, seed=4, dev_size=10)

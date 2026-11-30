@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-30",
+  "source_base_commit": "df56496",
+  "source_state": "handoff working tree; changes not yet committed or pushed",
+  "environment": {
+    "analysis": "fresh .venv-analysis, network install + pip check passed",
+    "cpu_tests": "fresh .venv-tests, network install + pip check passed",
+    "gpu": "Existing Python 3.12.3, PyTorch 2.8.0+cu128, RTX 5080, driver 580.178.04"
+  },
+  "software_tests": {
+    "passed": 47,
+    "command": "PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 .venv-tests/bin/python -m pytest diverse_cod/tests -q -p no:cacheprovider",
+    "seconds": 1.69,
+    "note": "25 original tests plus 22 regression tests for configuration, portability, statistics, prompt versions, and split sampling."
+  },
+  "evidence": {
+    "files_verified": 2288,
+    "replay_input_sets_verified": 740,
+    "metric_records_recomputed": 740,
+    "metrics": [
+      "accuracy",
+      "macro_f1",
+      "agreement",
+      "n_eval"
+    ]
+  },
+  "analysis": {
+    "generator_csvs_byte_identical": 2,
+    "headline_outputs_byte_identical": 6,
+    "primary_csvs_byte_identical": 4,
+    "source_only_snapshot_studies": [
+      {
+        "study": "primary",
+        "csv_files_identical": 4,
+        "figures_created": 6
+      },
+      {
+        "study": "boundary_study",
+        "csv_files_identical": 6,
+        "figures_created": 18
+      },
+      {
+        "study": "paper_reproduction",
+        "csv_files_identical": 9,
+        "figures_created": 36
+      },
+      {
+        "study": "generator_suite/qwen25_15b",
+        "csv_files_identical": 9,
+        "figures_created": 36
+      },
+      {
+        "study": "generator_suite/smollm2_17b",
+        "csv_files_identical": 9,
+        "figures_created": 36
+      },
+      {
+        "study": "generator_suite/qwen25_3b",
+        "csv_files_identical": 9,
+        "figures_created": 36
+      },
+      {
+        "study": "generator_suite/phi35_mini",
+        "csv_files_identical": 9,
+        "figures_created": 36
+      }
+    ],
+    "source_only_snapshot_csvs_byte_identical": 55,
+    "source_only_snapshot_figure_files_regenerated": 204
+  },
+  "gpu_replay": {
+    "accuracy_difference_pp": 0.0,
+    "evaluation_examples": 872,
+    "optimizer_steps": 40,
+    "original_accuracy": 0.5791284403669725,
+    "replay_accuracy": 0.5791284403669725,
+    "replay_signature": "93c44f00bff33687bf835815c679a351d5a3d86e0b4101b1377bffbfe9038c4f",
+    "scope": "New student training from exact saved text/labels/logits; teacher and CFE generation not repeated",
+    "signature_note": "Compact inputs omit unused hidden vectors; signatures differ even when predictions match",
+    "source_run": "results/primary/sst2/k32/seed0/kd",
+    "source_signature": "c28ee2b92ab09c9caea76f6805711e0b51e9b8b6788928b7ebeb846ea5fdd0b6",
+    "training_examples": 32
+  },
+  "gpu_replay_array_comparison": {
+    "ids": true,
+    "labels": true,
+    "predictions": true,
+    "probabilities": true
+  },
+  "source_data_validation": {
+    "initial_check": "Detected development-sampling drift: original balanced 500/500 versus later proportional 442/558. Restored the explicit historical policy and reran; this diagnostic is excluded from the 740 research records.",
+    "pre_fix_accuracy": 0.6662844036697247,
+    "corrected_run_command": "HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 .venv-diverse-cod/bin/python -m diverse_cod.run_experiments --config diverse_cod/config/primary.json --stage all --datasets sst2 --seeds 0 --conditions kd --results-dir runs/handoff-validation/source-results-v2 --artifacts-dir runs/handoff-validation/source-artifacts-v2",
+    "public_model_and_raw_dataset_cache_used": true,
+    "prepared_split_and_teacher_score_caches_created_fresh": true,
+    "all_split_hashes_equal_original": true,
+    "full_splits_sha256": "7e2812945de76da618dac06cdc941fda4e948aa0c53814943e95c55590579b5a",
+    "all32_training_ids_equal_original": true,
+    "dev_label_counts": {
+      "0": 500,
+      "1": 500
+    },
+    "accuracy": 0.5791284403669725,
+    "optimizer_steps": 40,
+    "arrays_equal_original": {
+      "ids": true,
+      "labels": true,
+      "predictions": true,
+      "probabilities": true
+    },
+    "cfe_generation_repeated": false
+  },
+  "limitations": [
+    "Fresh GPU dependency installation not performed; existing compatible GPU environment used.",
+    "The complete740-run training suite was not repeated.",
+    "No historical locally trained teacher base SHA was recorded; future pin is not historical proof."
+  ],
+  "status": "passed",
+  "git_history_check": {
+    "blobs_checked": 3136,
+    "largest_blob_bytes": 1748235,
+    "largest_blob_path": "results/generator_suite/suite.log"
+  },
+  "publication": "Prepared locally; not committed or pushed by the assistant.",
+  "upload_check": {
+    "status": "passed",
+    "errors": [],
+    "upload_files": 5687,
+    "upload_bytes": 132139448,
+    "largest_file": "results/generator_suite/suite.log",
+    "largest_file_bytes": 1748235,
+    "evidence_files_verified": 2288,
+    "replay_inputs_verified": 740,
+    "metric_records_recomputed": 740,
+    "scope": "Working-tree upload candidates, relative Markdown links, evidence checksums, input IDs/budgets; optional saved-prediction metric recomputation",
+    "secret_check": "Common credential patterns only; no values printed",
+    "measurement_note": "Includes this validation report; rerun the verifier after further edits."
+  },
+  "source_only_snapshot": {
+    "snapshot": "/tmp/cod-handoff-final-erp6xnht",
+    "software_tests_passed": 47,
+    "no_working_artifacts": true,
+    "no_model_cache": true,
+    "generator_and_headline_outputs_byte_identical": true,
+    "all740_metrics_verified": true
+  }
+}

@@ -77,8 +77,17 @@ def load_completed(root: Path) -> list[dict]:
     return records
 
 
-def paired_comparisons(records: list[dict]) -> list[dict]:
+def _expected_seeds(values):
+    values = tuple(values)
+    if (not values or any(not isinstance(seed, int) or isinstance(seed, bool) or seed < 0 for seed in values)
+            or len(values) != len(set(values))):
+        raise ValueError("Expected seeds must be distinct nonnegative integers")
+    return tuple(sorted(values))
+
+
+def paired_comparisons(records: list[dict], expected_seeds=PRIMARY_SEEDS) -> list[dict]:
     """Pair by dataset, budget and seed; never treat examples as seed replicates."""
+    expected_seeds = _expected_seeds(expected_seeds)
     lookup = {(r["dataset"], r["budget"], r["seed"], r["condition"]): r for r in records}
     groups = sorted({(r["dataset"], r["budget"], r["condition"]) for r in records})
     output = []
@@ -99,7 +108,7 @@ def paired_comparisons(records: list[dict]) -> list[dict]:
             stats = summarize(differences)
             output.append({"dataset": dataset, "budget": budget, "condition": condition,
                            "reference": reference, "paired_seeds": json.dumps(seeds),
-                           **stats, "complete_primary_pairing": seeds == list(PRIMARY_SEEDS)})
+                           **stats, "complete_primary_pairing": seeds == list(expected_seeds)})
     return output
 
 
@@ -188,7 +197,8 @@ def _figures(records: list[dict], summaries: list[dict], paired: list[dict], out
     return paths
 
 
-def analyze_results(root, output_dir):
+def analyze_results(root, output_dir, expected_seeds=PRIMARY_SEEDS):
+    expected_seeds = _expected_seeds(expected_seeds)
     root, output = Path(root), Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     records = load_completed(root)
@@ -207,7 +217,7 @@ def analyze_results(root, output_dir):
         real, total = counts.pop()
         row = {"dataset": dataset, "budget": budget, "condition": condition, "real_count": real,
                "total_count": total, "n": len(rs), "seeds": json.dumps(sorted(r["seed"] for r in rs)),
-               "missing_primary_seeds": json.dumps(sorted(set(PRIMARY_SEEDS)-{r["seed"] for r in rs}))}
+               "missing_primary_seeds": json.dumps(sorted(set(expected_seeds)-{r["seed"] for r in rs}))}
         for metric in METRICS:
             values = [r[metric] for r in rs if _number(r.get(metric))]
             if values:
@@ -216,7 +226,7 @@ def analyze_results(root, output_dir):
             values = [r["selection"][key] for r in rs if _number((r.get("selection") or {}).get(key))]
             row[f"selection_{key}_mean"] = mean(values)
         summaries.append(row)
-    paired = paired_comparisons(records)
+    paired = paired_comparisons(records, expected_seeds)
     _write_csv(output / "summary.csv", summaries)
     _write_csv(output / "paired_comparisons.csv", paired)
     status_sources = {str(path): json.loads(path.read_text()) for path in sorted(root.rglob("status.json"))}
@@ -251,7 +261,8 @@ def analyze_results(root, output_dir):
         for path in figures:
             if path.endswith(".png"):
                 lines += ["", f"![{Path(path).stem}](figures/{Path(path).name})"]
-    lines += ["", "## Missing runs and limitations", "", "Expected primary seeds: 0, 1, 2, 3, 4. `summary.csv` lists missing seeds per observed condition. `execution_status_sources.json` preserves runner status records, including failures/infeasibility and conditions with no completed metric file. A one-seed smoke run establishes execution only. Neither lack of statistical significance nor similar point estimates establishes equivalence. Angular representation diversity is a proxy, not a proof of boundary coverage. Automatic teacher flips do not certify human semantic validity.", ""]
+    expected_text = ", ".join(str(seed) for seed in expected_seeds)
+    lines += ["", "## Missing runs and limitations", "", f"Expected primary seeds: {expected_text}. `summary.csv` lists missing seeds per observed condition. `execution_status_sources.json` preserves runner status records, including failures/infeasibility and conditions with no completed metric file. A one-seed smoke run establishes execution only. Neither lack of statistical significance nor similar point estimates establishes equivalence. Angular representation diversity is a proxy, not a proof of boundary coverage. Automatic teacher flips do not certify human semantic validity.", ""]
     (output / "results.md").write_text("\n".join(lines))
     manifest = {"source": str(root), "completed_runs": len(records), "figures": figures,
                 "summaries": len(summaries), "paired_comparisons": len(paired)}
@@ -263,8 +274,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--expected-seeds", type=int, nargs="+", default=PRIMARY_SEEDS,
+                        help="Expected seed IDs for missing/completeness fields (default: 0 1 2 3 4)")
     args = parser.parse_args()
-    print(json.dumps(analyze_results(args.root, args.output), indent=2))
+    print(json.dumps(analyze_results(args.root, args.output, args.expected_seeds), indent=2))
 
 
 if __name__ == "__main__":

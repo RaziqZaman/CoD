@@ -28,6 +28,26 @@ STRATEGIES = {
     "minimal_phrase": "Replace one short class-bearing phrase and keep all other wording close.",
 }
 PROMPT_VERSION = "diverse-cod-multiclass-rewrite-v2"
+LEGACY_PROMPT_VERSION = "diverse-cod-single-rewrite-v1"
+# Preserved verbatim from commit 9b38edd for the original primary SST-2 study.
+LEGACY_STRATEGIES = {
+    "lexical": "Replace the most important evaluative word or short phrase with an opposite evaluation.",
+    "negation": "Change negation or its scope naturally so the overall evaluation reverses.",
+    "composition": "Change a contrast, qualification, or concessive clause so the overall sentiment reverses.",
+    "syntax": "Restructure a short evaluative phrase or clause while preserving the subject and topic.",
+    "aspect": "Change the judgment of one salient aspect (such as acting, plot, or execution).",
+    "intensity": "Use a different degree or evaluative expression that clearly reverses the overall judgment.",
+    "implication": "Change an implied recommendation, expectation, or emotional response to reverse the sentiment.",
+    "minimal_phrase": "Find a different short sentiment-bearing phrase to replace; keep the other wording close.",
+}
+
+
+def prompt_strategies(version):
+    if version == LEGACY_PROMPT_VERSION:
+        return LEGACY_STRATEGIES
+    if version == PROMPT_VERSION:
+        return STRATEGIES
+    raise ValueError(f'Unknown prompt_version: {version}')
 
 
 def _hash(value):
@@ -84,9 +104,13 @@ def quality_failure(original, candidate):
     return None
 
 
-def build_prompt(anchor, strategy, target_label=None, label_names=None, task_description=None):
+def build_prompt(anchor, strategy, target_label=None, label_names=None, task_description=None,
+                 prompt_version=PROMPT_VERSION):
+    strategies = prompt_strategies(prompt_version)
     prediction = int(anchor["teacher_prediction"])
     label_names = list(label_names or ["negative", "positive"])
+    if prompt_version == LEGACY_PROMPT_VERSION and label_names != ['negative', 'positive']:
+        raise ValueError('The v1 prompt supports only binary negative/positive sentiment labels')
     if not 0 <= prediction < len(label_names):
         raise ValueError("Teacher prediction is outside label_names")
     if target_label is None:
@@ -96,16 +120,59 @@ def build_prompt(anchor, strategy, target_label=None, label_names=None, task_des
     if not 0 <= int(target_label) < len(label_names) or int(target_label) == prediction:
         raise ValueError("Target must be a different valid class")
     source, target = label_names[prediction], label_names[int(target_label)]
+    if prompt_version == LEGACY_PROMPT_VERSION:
+        return [
+            {"role": "system", "content": "You edit movie-review text for a sentiment research experiment. Output only one revised review, without labels, explanations, alternatives, or quotation marks."},
+            {"role": "user", "content": (
+                f"Rewrite the review below to change its overall sentiment from {source} to {target}. "
+                "Keep the movie/topic, named entities, natural language, and as much wording as possible. "
+                "Change the opinion, not the subject or factual setting. The result must clearly express "
+                f"{target} sentiment. Use this editing approach: {strategies[strategy]}\n\n"
+                f"Original review:\n{anchor['text']}\n\nRevised review:"
+            )},
+        ]
     task_description = task_description or "movie-review sentiment"
     return [
         {"role": "system", "content": f"You edit text for a {task_description} research experiment. Output only one revised text, without labels, explanations, alternatives, or quotation marks."},
         {"role": "user", "content": (
             f"Rewrite the text below so its correct class changes from {source} to {target}. "
             "Keep it natural and preserve as much wording as possible, but change enough content for "
-            f"the target class to be unambiguous. Use this editing approach: {STRATEGIES[strategy]}\n\n"
+            f"the target class to be unambiguous. Use this editing approach: {strategies[strategy]}\n\n"
             f"Original text:\n{anchor['text']}\n\nRevised text:"
         )},
     ]
+
+
+def generation_settings(config):
+    """Versioned generation identity, including the original v1 cache schema."""
+    model_id = config.get("generator_model", "Qwen/Qwen2.5-3B-Instruct")
+    precision = config.get("generator_precision", "4bit")
+    if precision not in {"4bit", "bf16"}:
+        raise ValueError("generator_precision must explicitly be '4bit' or 'bf16'")
+    version = config.get('prompt_version', PROMPT_VERSION)
+    prompt_strategies(version)  # Fail before model loading for unsupported versions.
+    labels = list(config.get('label_names', ['negative', 'positive']))
+    if version == LEGACY_PROMPT_VERSION and labels != ['negative', 'positive']:
+        raise ValueError('The v1 prompt supports only binary negative/positive sentiment labels')
+    settings = {
+        "model": model_id, "revision": config.get("generator_revision", "main"),
+        "precision": precision, "prompt_version": version,
+        "seed": int(config.get("generation_seed", 0)),
+        "batch_size": int(config.get("generation_batch_size", 4)),
+        "candidates_per_round": int(config.get("generation_candidates", 32)),
+        "temperature": float(config.get("generation_temperature", .9)),
+        "top_p": float(config.get("generation_top_p", .95)),
+        "max_new_tokens": int(config.get("generation_max_new_tokens", 128)),
+        "max_input_tokens": int(config.get("generation_max_input_tokens", 2048)),
+    }
+    # v1 always uses the fixed movie-review task and labels. Excluding unused
+    # v2 fields preserves the cache identity of the historical implementation.
+    if version == PROMPT_VERSION:
+        settings['label_names'] = labels
+        settings['task_description'] = config.get('task_description', 'movie-review sentiment')
+    if settings["batch_size"] <= 0 or settings["candidates_per_round"] <= 0:
+        raise ValueError("generation batch size and candidate count must be positive")
+    return settings
 
 
 def generate_candidates(anchors, output_dir, config):
@@ -116,30 +183,16 @@ def generate_candidates(anchors, output_dir, config):
     Cache identity includes text, original teacher prediction, model and sampling
     settings. No evaluation labels or held-out examples are accepted by this API.
     """
+    settings = generation_settings(config)
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, set_seed
 
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
-    model_id = config.get("generator_model", "Qwen/Qwen2.5-3B-Instruct")
-    precision = config.get("generator_precision", "4bit")
-    if precision not in {"4bit", "bf16"}:
-        raise ValueError("generator_precision must explicitly be '4bit' or 'bf16'")
-    settings = {
-        "model": model_id, "revision": config.get("generator_revision", "main"),
-        "precision": precision, "prompt_version": PROMPT_VERSION,
-        "seed": int(config.get("generation_seed", 0)),
-        "batch_size": int(config.get("generation_batch_size", 4)),
-        "candidates_per_round": int(config.get("generation_candidates", 32)),
-        "temperature": float(config.get("generation_temperature", .9)),
-        "top_p": float(config.get("generation_top_p", .95)),
-        "max_new_tokens": int(config.get("generation_max_new_tokens", 128)),
-        "max_input_tokens": int(config.get("generation_max_input_tokens", 2048)),
-        "label_names": list(config.get("label_names", ["negative", "positive"])),
-        "task_description": config.get("task_description", "movie-review sentiment"),
-    }
-    if settings["batch_size"] <= 0 or settings["candidates_per_round"] <= 0:
-        raise ValueError("generation batch size and candidate count must be positive")
+    model_id, precision = settings['model'], settings['precision']
+    label_names = settings.get('label_names', ['negative', 'positive'])
+    task_description = settings.get('task_description', 'movie-review sentiment')
+    strategies_for_version = prompt_strategies(settings['prompt_version'])
     generation_round = int(config.get("generation_round", 0))
     if generation_round < 0:
         raise ValueError("generation_round must be nonnegative")
@@ -184,12 +237,13 @@ def generate_candidates(anchors, output_dir, config):
             aid = str(anchor["id"])
             seed = int(_hash([settings["seed"], identity, indices[0]])[:8], 16)
             set_seed(seed)
-            strategy_names = list(STRATEGIES)
+            strategy_names = list(strategies_for_version)
             strategies = [strategy_names[index % len(strategy_names)] for index in indices]
-            targets = [label for label in range(len(settings["label_names"]))
+            targets = [label for label in range(len(label_names))
                        if label != int(anchor["teacher_prediction"])]
             requested = [targets[index % len(targets)] for index in indices]
-            prompts = [tokenizer.apply_chat_template(build_prompt(anchor, strategy, target, settings["label_names"], settings["task_description"]), tokenize=False, add_generation_prompt=True)
+            prompts = [tokenizer.apply_chat_template(build_prompt(anchor, strategy, target, label_names, task_description,
+                                                                 prompt_version=settings['prompt_version']), tokenize=False, add_generation_prompt=True)
                        for strategy, target in zip(strategies, requested)]
             encoded = tokenizer(prompts, return_tensors="pt", padding=True, truncation=True, max_length=settings["max_input_tokens"]).to("cuda")
             full_lengths = [len(tokenizer(prompt, add_special_tokens=False)["input_ids"]) for prompt in prompts]
@@ -218,7 +272,7 @@ def generate_candidates(anchors, output_dir, config):
                         "input_truncated": full_lengths[local] > settings["max_input_tokens"], "generated_tokens": token_count,
                         "hit_token_limit": eos not in token_ids, "batch_seconds": elapsed,
                         "allocated_batch_seconds": elapsed / len(indices), "batch_size": len(indices),
-                        "prompt_version": PROMPT_VERSION},
+                        "prompt_version": settings['prompt_version']},
                 })
             existing = [r for r in pools[aid] if r["generation_metadata"]["candidate_index"] not in indices]
             pools[aid] = sorted(existing + rows, key=lambda r: r["generation_metadata"]["candidate_index"])

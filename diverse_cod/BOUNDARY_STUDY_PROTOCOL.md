@@ -34,3 +34,13 @@ training, retries, or checkpoint choice.
 For datasets without an official development split, the development set is a
 fixed proportionally stratified sample of the original training split (2,000 AG
 News examples and 600 TREC examples). Emotion uses its official development split.
+
+## Handoff and reproduction
+
+This protocol records the original screening/confirmation rule. The completed
+scope is 36 screen cells plus nine Emotion confirmation cells.
+[Screen config](config/boundary_study.json),
+[confirmation config](config/boundary_confirmation.json),
+[screening decision](BOUNDARY_STUDY_SCREEN_DECISION.md), and
+[results](BOUNDARY_STUDY_RESULTS.md) retain both phases.
+Use the [reproduction guide](../reports/reproducibility.md) to run them in order.
