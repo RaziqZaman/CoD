@@ -42,6 +42,8 @@ Run from the repository root with the project environment.
 | [cfe_quality_figures.py](cfe_quality_figures.py) | Figures for the quality analysis | `output/cfe_quality_seeds0-9/figures/` |
 | [cfe_diversity.py](cfe_diversity.py) | Distinct rewrite texts per anchor, rejection reasons, and the logged angle between selected CFE directions (random_8 vs diverse_8) | [output/cfe_diversity_seeds0-9](output/cfe_diversity_seeds0-9) |
 | [cfe_margin.py](cfe_margin.py) | Distance of CFEs and real sentences from the teacher boundary, measured with the logit margin d | [output/cfe_margin_seeds0-9](output/cfe_margin_seeds0-9) |
+| [selection_global_vs_greedy.py](selection_global_vs_greedy.py) | For every diverse_8 anchor of seeds 5-9: angles and flipped share of the greedy selection vs the exhaustive global max-min and max-mean triples and the random expectation (no training) | [output/selection_global_vs_greedy_seeds5-9](output/selection_global_vs_greedy_seeds5-9) |
+| [flip_only_compare.py](flip_only_compare.py) | Flip-only oracle vs the original selection and vs KD, paired by seed, on the runs where all conditions are feasible | [output/flip_only_seeds5-9](output/flip_only_seeds5-9) |
 
 Commands used:
 
@@ -59,10 +61,27 @@ python analysis/cfe_quality.py \
 python analysis/cfe_quality_figures.py --input analysis/output/cfe_quality_seeds0-9
 python analysis/cfe_diversity.py
 python analysis/cfe_margin.py
+python analysis/selection_global_vs_greedy.py
+python -m diverse_cod.run_experiments --config analysis/configs/flip_only_phi35.json --stage train
+python analysis/flip_only_compare.py
 ```
 
-`cfe_diversity.py` reads seeds 5-9 candidates from the local `artifacts/` cache, which
-is too large to commit; its outputs are included.
+`cfe_diversity.py` and `selection_global_vs_greedy.py` read seeds 5-9 candidates from
+the local `artifacts/` cache, which is too large to commit; their outputs are included.
+
+### Flip-only oracle (Phi-3.5-mini, seeds 5-9)
+
+[configs/flip_only_phi35.json](configs/flip_only_phi35.json) reruns only the student
+training of cod, random_8 and diverse_8 with one change, `require_teacher_flip: true`:
+only candidates the teacher classifies as the requested label are eligible, and they
+are trained with that label. The cached generations, the selection methods and the
+budget of 32 are unchanged. It is an oracle because the teacher filters the CFEs. The
+`metrics.json`, `run.json` and `status.json` files are in
+[data/flip_only_seeds5-9](data/flip_only_seeds5-9).
+
+22 of 27 runs per condition are feasible; CoLA never is (some anchor always has no
+flipped candidate). The other generators have too few flipped candidates for most runs
+and were not run.
 
 ## Main results (10 seeds, k = 32)
 
@@ -89,5 +108,20 @@ not use CFEs, so it is the same for every generator.
    are (mean angle 24 degrees for Phi, 43-62 for the others). diverse_8 stays below KD and
    CoD for every generator.
 
+5. A global max-diversity selection widens the mean angle over greedy by only 2-5
+   degrees, and diverse selection picks more unflipped CFEs than random (flipped share
+   47% vs 65% for Qwen2.5-1.5B, 31% vs 42% for Qwen2.5-3B, 21% vs 31% for SmolLM).
+6. Flip-only oracle, Phi-3.5-mini, 19 runs where all conditions are feasible
+   (accuracy, difference to KD):
+
+   | Selection | KD | CoD | random_8 | diverse_8 |
+   |---|---|---|---|---|
+   | Original (all CFEs) | 73.9 | 76.0 (+2.1) | 75.6 (+1.6) | 73.0 (-0.9) |
+   | Only flipped CFEs | 73.9 | 81.5 (+7.6) | 76.5 (+2.6) | 76.1 (+2.2) |
+
+   Flip-only minus original: CoD +5.5 (CI [2.0, 9.2]), random_8 +0.9, diverse_8 +3.1
+   (CIs cross 0). With flipped CFEs only, random_8 and diverse_8 are about 5 points below
+   CoD (CIs exclude 0): at the same budget, 16 anchors with 1 CFE beat 8 with 3.
+
 All relations are correlational; four generators are too few to establish the angle-gain
-link.
+link, and the oracle covers one generator and five seeds.
