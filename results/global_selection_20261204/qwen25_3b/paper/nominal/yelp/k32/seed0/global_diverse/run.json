@@ -1,0 +1,1117 @@
+{
+  "attempts_per_anchor": {
+    "yelp:train:154000": 16,
+    "yelp:train:197433": 16,
+    "yelp:train:323363": 16,
+    "yelp:train:410099": 16,
+    "yelp:train:452846": 16,
+    "yelp:train:58025": 16,
+    "yelp:train:84679": 16,
+    "yelp:train:93868": 16
+  },
+  "budget": 32,
+  "condition": "global_diverse",
+  "config": {
+    "adam_betas": [
+      0.9,
+      0.98
+    ],
+    "adam_epsilon": 1e-06,
+    "artifacts_dir": "artifacts/global_selection_20261204/qwen25_3b/paper",
+    "budgets": [
+      32
+    ],
+    "checkpoint_steps": 20,
+    "conditions": [
+      "kd",
+      "cod",
+      "random_8",
+      "diverse_8"
+    ],
+    "dataset_revisions": {
+      "amazon": "9d9c45c18f8c3cf1b23a3c27917b60cbf28f3289",
+      "cola": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+      "imdb": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+      "sentiment140": "ebf994e10438af50cfb24263710d465e83684cd2",
+      "sst2": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+      "yelp": "c1f9ee939b7d05667af864ee1cb066393154bf85"
+    },
+    "dataset_settings": {
+      "amazon": {
+        "dev_size": 100,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "Amazon review sentiment classification"
+      },
+      "cola": {
+        "dev_size": 1000,
+        "label_names": [
+          "unacceptable",
+          "acceptable"
+        ],
+        "task_description": "grammatical acceptability classification"
+      },
+      "imdb": {
+        "dev_size": 100,
+        "generation_max_new_tokens": 768,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "movie-review sentiment classification"
+      },
+      "sentiment140": {
+        "dev_size": 1600,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "tweet sentiment classification",
+        "teacher_train_batch_size": 32
+      },
+      "sst2": {
+        "dev_size": 1000,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "sentence sentiment classification"
+      },
+      "yelp": {
+        "dev_size": 1000,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "Yelp review sentiment classification",
+        "teacher_train_batch_size": 64
+      }
+    },
+    "datasets": [
+      "amazon",
+      "cola",
+      "imdb",
+      "sst2",
+      "yelp",
+      "sentiment140"
+    ],
+    "dev_sampling": "proportional",
+    "dev_size": 1000,
+    "epochs": 10,
+    "eval_batch_size": 32,
+    "experiment": "generator_robustness_qwen25_3b_budget32_v1",
+    "generation_batch_size": 4,
+    "generation_candidates": 16,
+    "generation_max_new_tokens": 128,
+    "generation_max_rounds": 5,
+    "generation_seed": 481,
+    "generator_model": "Qwen/Qwen2.5-3B-Instruct",
+    "generator_precision": "4bit",
+    "generator_revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "gradient_accumulation": 1,
+    "kl_alpha": 20.0,
+    "label_names": [
+      "negative",
+      "positive"
+    ],
+    "learning_rate": 5e-05,
+    "max_grad_norm": 1.0,
+    "max_length": 256,
+    "prompt_version": "cod-paper-repeated-v1",
+    "require_teacher_flip": false,
+    "results_dir": "results/global_selection_20261204/qwen25_3b/paper",
+    "save_student": false,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "split_seed": 1729,
+    "student_model": "microsoft/deberta-v3-small",
+    "student_revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+    "task_description": "Yelp review sentiment classification",
+    "teacher_base_model": "microsoft/deberta-v3-base",
+    "teacher_base_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+    "teacher_batch_size": 16,
+    "teacher_cache_dir": "artifacts/global_selection_20261204/qwen25_3b/teacher_cache/yelp",
+    "teacher_epochs": 8,
+    "teacher_gradient_accumulation": 1,
+    "teacher_max_train_samples": 5000,
+    "teacher_models": {
+      "amazon": "artifacts/paper_reproduction/teachers_released_5k/amazon",
+      "cola": "artifacts/paper_reproduction/teachers_released_5k/cola",
+      "imdb": "artifacts/paper_reproduction/teachers_released_5k/imdb",
+      "sentiment140": "artifacts/paper_reproduction/teachers_released_5k/sentiment140",
+      "sst2": "cliang1453/deberta-v3-base-sst2",
+      "yelp": "artifacts/paper_reproduction/teachers_released_5k/yelp"
+    },
+    "teacher_revisions": {
+      "sst2": "a579fa751a590468d91d02ce4a6bc4618f17681e"
+    },
+    "teacher_train_batch_size": 64,
+    "temperature": 2.0,
+    "train_batch_size": 8,
+    "weight_decay": 0.0
+  },
+  "dataset": "yelp",
+  "generator": "qwen25_3b",
+  "optimizer_steps": 40,
+  "policy": "nominal",
+  "pool_sha256": "76c9ccc64e80f96688fea2cb200df839a0811c74771eb0287672ef997ad9003a",
+  "pool_signature": "8a9b3b50aa29ab8161fc1b926ccc6042b58c6beb0ace34b362d1e79351f76d77",
+  "prompt": "paper",
+  "real_count": 8,
+  "seed": 0,
+  "selection": {
+    "certified_optimal": true,
+    "eligible_count": 90,
+    "eligible_ids": [
+      "cfe-2c84a39f094cf9d4-0000",
+      "cfe-2c84a39f094cf9d4-0001",
+      "cfe-2c84a39f094cf9d4-0003",
+      "cfe-2c84a39f094cf9d4-0006",
+      "cfe-2c84a39f094cf9d4-0013",
+      "cfe-92d8f6705e416629-0000",
+      "cfe-92d8f6705e416629-0001",
+      "cfe-92d8f6705e416629-0002",
+      "cfe-92d8f6705e416629-0003",
+      "cfe-92d8f6705e416629-0004",
+      "cfe-92d8f6705e416629-0008",
+      "cfe-92d8f6705e416629-0009",
+      "cfe-c2b8eb099a6475ab-0000",
+      "cfe-c2b8eb099a6475ab-0001",
+      "cfe-c2b8eb099a6475ab-0002",
+      "cfe-c2b8eb099a6475ab-0003",
+      "cfe-c2b8eb099a6475ab-0004",
+      "cfe-c2b8eb099a6475ab-0005",
+      "cfe-c2b8eb099a6475ab-0006",
+      "cfe-c2b8eb099a6475ab-0007",
+      "cfe-c2b8eb099a6475ab-0008",
+      "cfe-c2b8eb099a6475ab-0009",
+      "cfe-c2b8eb099a6475ab-0010",
+      "cfe-c2b8eb099a6475ab-0011",
+      "cfe-c2b8eb099a6475ab-0012",
+      "cfe-c2b8eb099a6475ab-0013",
+      "cfe-c2b8eb099a6475ab-0014",
+      "cfe-c2b8eb099a6475ab-0015",
+      "cfe-4bcd6cb462fa7c5c-0000",
+      "cfe-4bcd6cb462fa7c5c-0001",
+      "cfe-4bcd6cb462fa7c5c-0002",
+      "cfe-4bcd6cb462fa7c5c-0003",
+      "cfe-4bcd6cb462fa7c5c-0004",
+      "cfe-4bcd6cb462fa7c5c-0005",
+      "cfe-4bcd6cb462fa7c5c-0006",
+      "cfe-4bcd6cb462fa7c5c-0007",
+      "cfe-4bcd6cb462fa7c5c-0008",
+      "cfe-4bcd6cb462fa7c5c-0009",
+      "cfe-4bcd6cb462fa7c5c-0010",
+      "cfe-4bcd6cb462fa7c5c-0011",
+      "cfe-4bcd6cb462fa7c5c-0012",
+      "cfe-4bcd6cb462fa7c5c-0013",
+      "cfe-4bcd6cb462fa7c5c-0014",
+      "cfe-4bcd6cb462fa7c5c-0015",
+      "cfe-335cfc727f7a13c8-0000",
+      "cfe-335cfc727f7a13c8-0001",
+      "cfe-335cfc727f7a13c8-0002",
+      "cfe-335cfc727f7a13c8-0003",
+      "cfe-335cfc727f7a13c8-0004",
+      "cfe-335cfc727f7a13c8-0006",
+      "cfe-335cfc727f7a13c8-0007",
+      "cfe-335cfc727f7a13c8-0008",
+      "cfe-335cfc727f7a13c8-0009",
+      "cfe-335cfc727f7a13c8-0013",
+      "cfe-335cfc727f7a13c8-0015",
+      "cfe-b745b68b86bd1f40-0000",
+      "cfe-b745b68b86bd1f40-0001",
+      "cfe-b745b68b86bd1f40-0002",
+      "cfe-b745b68b86bd1f40-0003",
+      "cfe-b745b68b86bd1f40-0004",
+      "cfe-b745b68b86bd1f40-0005",
+      "cfe-b745b68b86bd1f40-0006",
+      "cfe-b745b68b86bd1f40-0007",
+      "cfe-b745b68b86bd1f40-0008",
+      "cfe-b745b68b86bd1f40-0009",
+      "cfe-b745b68b86bd1f40-0010",
+      "cfe-b745b68b86bd1f40-0011",
+      "cfe-b745b68b86bd1f40-0012",
+      "cfe-b745b68b86bd1f40-0013",
+      "cfe-b745b68b86bd1f40-0015",
+      "cfe-f4ea0dc25787f400-0000",
+      "cfe-f4ea0dc25787f400-0001",
+      "cfe-f4ea0dc25787f400-0003",
+      "cfe-f4ea0dc25787f400-0004",
+      "cfe-f4ea0dc25787f400-0005",
+      "cfe-f4ea0dc25787f400-0006",
+      "cfe-f4ea0dc25787f400-0008",
+      "cfe-f4ea0dc25787f400-0009",
+      "cfe-f4ea0dc25787f400-0010",
+      "cfe-f4ea0dc25787f400-0012",
+      "cfe-f4ea0dc25787f400-0014",
+      "cfe-842ccbee7ad13ded-0000",
+      "cfe-842ccbee7ad13ded-0001",
+      "cfe-842ccbee7ad13ded-0002",
+      "cfe-842ccbee7ad13ded-0003",
+      "cfe-842ccbee7ad13ded-0007",
+      "cfe-842ccbee7ad13ded-0008",
+      "cfe-842ccbee7ad13ded-0010",
+      "cfe-842ccbee7ad13ded-0013",
+      "cfe-842ccbee7ad13ded-0015"
+    ],
+    "mean_angle_degrees": 87.49620745850993,
+    "mean_cosine_distance": 0.9762276501280253,
+    "mean_edit_distance": 41.416666666666664,
+    "mean_normalized_edit_distance": 0.23230773220225345,
+    "mean_pairwise_angle": 1.527096903159018,
+    "mean_pool_logit_gap": 6.473914930555556,
+    "mean_selected_logit_gap": 6.232828776041667,
+    "mean_teacher_confidence": 0.9801079084475836,
+    "method": "global_diverse",
+    "min_angle_degrees": 5.16557978526995,
+    "min_cosine_distance": 0.004061333925634347,
+    "min_pairwise_angle": 0.09015637502742231,
+    "objective_name": "maximize_minimum_cosine_distance_all_selected_own_anchor_directions",
+    "objective_value": 0.004061333925634347,
+    "original_count": 8,
+    "per_anchor": [
+      {
+        "anchor_id": "yelp:train:197433",
+        "candidate_count": 16,
+        "eligible_count": 5,
+        "eligible_ids": [
+          "cfe-2c84a39f094cf9d4-0000",
+          "cfe-2c84a39f094cf9d4-0001",
+          "cfe-2c84a39f094cf9d4-0003",
+          "cfe-2c84a39f094cf9d4-0006",
+          "cfe-2c84a39f094cf9d4-0013"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 61.72241030887183,
+          "mean_cosine_distance": 0.5653369757946816,
+          "mean_pairwise_angle": 1.0772592821567035,
+          "min_angle_degrees": 28.247427864098487,
+          "min_cosine_distance": 0.11908801430202365,
+          "min_pairwise_angle": 0.4930106214481079
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 26.0,
+          "mean_normalized_edit_distance": 0.2006379049857311,
+          "mean_teacher_confidence": 0.999234402179718
+        },
+        "rejected": {
+          "validation_failure": 11
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 69.66502211668221,
+          "mean_cosine_distance": 0.710690059068377,
+          "mean_pairwise_angle": 1.215884009410774,
+          "min_angle_degrees": 28.247427864098487,
+          "min_cosine_distance": 0.11908801430202365,
+          "min_pairwise_angle": 0.4930106214481079
+        },
+        "selected_ids": [
+          "cfe-2c84a39f094cf9d4-0000",
+          "cfe-2c84a39f094cf9d4-0001",
+          "cfe-2c84a39f094cf9d4-0003"
+        ],
+        "selected_logit_gaps": [
+          7.265625,
+          7.21875,
+          7.265625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 16.333333333333332,
+          "mean_normalized_edit_distance": 0.11687580437580437,
+          "mean_teacher_confidence": 0.9992901682853699
+        }
+      },
+      {
+        "anchor_id": "yelp:train:452846",
+        "candidate_count": 16,
+        "eligible_count": 7,
+        "eligible_ids": [
+          "cfe-92d8f6705e416629-0000",
+          "cfe-92d8f6705e416629-0001",
+          "cfe-92d8f6705e416629-0002",
+          "cfe-92d8f6705e416629-0003",
+          "cfe-92d8f6705e416629-0004",
+          "cfe-92d8f6705e416629-0008",
+          "cfe-92d8f6705e416629-0009"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 4.246686620204016,
+          "mean_cosine_distance": 0.0029422482196393455,
+          "mean_pairwise_angle": 0.07411866382295004,
+          "min_angle_degrees": 1.66631877312588,
+          "min_cosine_distance": 0.00042287333707857755,
+          "min_pairwise_angle": 0.02908274897883901
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 14.571428571428571,
+          "mean_normalized_edit_distance": 0.15174356639020228,
+          "mean_teacher_confidence": 0.9982526642935616
+        },
+        "rejected": {
+          "validation_failure": 9
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 5.6135676265963665,
+          "mean_cosine_distance": 0.0048150022017993495,
+          "mean_pairwise_angle": 0.0979752378674702,
+          "min_angle_degrees": 5.16557978526995,
+          "min_cosine_distance": 0.004061333925634347,
+          "min_pairwise_angle": 0.09015637502742231
+        },
+        "selected_ids": [
+          "cfe-92d8f6705e416629-0002",
+          "cfe-92d8f6705e416629-0008",
+          "cfe-92d8f6705e416629-0009"
+        ],
+        "selected_logit_gaps": [
+          6.53125,
+          6.359375,
+          6.25
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 16.0,
+          "mean_normalized_edit_distance": 0.16612972508591065,
+          "mean_teacher_confidence": 0.9982968966166178
+        }
+      },
+      {
+        "anchor_id": "yelp:train:84679",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-c2b8eb099a6475ab-0000",
+          "cfe-c2b8eb099a6475ab-0001",
+          "cfe-c2b8eb099a6475ab-0002",
+          "cfe-c2b8eb099a6475ab-0003",
+          "cfe-c2b8eb099a6475ab-0004",
+          "cfe-c2b8eb099a6475ab-0005",
+          "cfe-c2b8eb099a6475ab-0006",
+          "cfe-c2b8eb099a6475ab-0007",
+          "cfe-c2b8eb099a6475ab-0008",
+          "cfe-c2b8eb099a6475ab-0009",
+          "cfe-c2b8eb099a6475ab-0010",
+          "cfe-c2b8eb099a6475ab-0011",
+          "cfe-c2b8eb099a6475ab-0012",
+          "cfe-c2b8eb099a6475ab-0013",
+          "cfe-c2b8eb099a6475ab-0014",
+          "cfe-c2b8eb099a6475ab-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 46.926281972257684,
+          "mean_cosine_distance": 0.44510244175120683,
+          "mean_pairwise_angle": 0.8190181261351549,
+          "min_angle_degrees": 4.024878896625035,
+          "min_cosine_distance": 0.0024663333450821723,
+          "min_pairwise_angle": 0.07024738874014334
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 113.875,
+          "mean_normalized_edit_distance": 0.45732931726907633,
+          "mean_teacher_confidence": 0.9931721463799477
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 87.79238493967955,
+          "mean_cosine_distance": 1.0141372448298556,
+          "mean_pairwise_angle": 1.5322661753756917,
+          "min_angle_degrees": 28.54678237849838,
+          "min_cosine_distance": 0.12157278348771028,
+          "min_pairwise_angle": 0.49823534335509484
+        },
+        "selected_ids": [
+          "cfe-c2b8eb099a6475ab-0000",
+          "cfe-c2b8eb099a6475ab-0001",
+          "cfe-c2b8eb099a6475ab-0002"
+        ],
+        "selected_logit_gaps": [
+          2.6640625,
+          3.6171875,
+          7.046875
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 118.33333333333333,
+          "mean_normalized_edit_distance": 0.4752342704149933,
+          "mean_teacher_confidence": 0.9692825277646383
+        }
+      },
+      {
+        "anchor_id": "yelp:train:410099",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-4bcd6cb462fa7c5c-0000",
+          "cfe-4bcd6cb462fa7c5c-0001",
+          "cfe-4bcd6cb462fa7c5c-0002",
+          "cfe-4bcd6cb462fa7c5c-0003",
+          "cfe-4bcd6cb462fa7c5c-0004",
+          "cfe-4bcd6cb462fa7c5c-0005",
+          "cfe-4bcd6cb462fa7c5c-0006",
+          "cfe-4bcd6cb462fa7c5c-0007",
+          "cfe-4bcd6cb462fa7c5c-0008",
+          "cfe-4bcd6cb462fa7c5c-0009",
+          "cfe-4bcd6cb462fa7c5c-0010",
+          "cfe-4bcd6cb462fa7c5c-0011",
+          "cfe-4bcd6cb462fa7c5c-0012",
+          "cfe-4bcd6cb462fa7c5c-0013",
+          "cfe-4bcd6cb462fa7c5c-0014",
+          "cfe-4bcd6cb462fa7c5c-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 27.859420172035342,
+          "mean_cosine_distance": 0.19705697924571672,
+          "mean_pairwise_angle": 0.48623860969854177,
+          "min_angle_degrees": 1.4864513057755122,
+          "min_cosine_distance": 0.0003365129285306523,
+          "min_pairwise_angle": 0.025943469456351693
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 48.25,
+          "mean_normalized_edit_distance": 0.2621941848418755,
+          "mean_teacher_confidence": 0.9755985699594021
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 36.6680896406902,
+          "mean_cosine_distance": 0.2045555976956556,
+          "mean_pairwise_angle": 0.6399788946464684,
+          "min_angle_degrees": 30.729199774896195,
+          "min_cosine_distance": 0.14040802917139783,
+          "min_pairwise_angle": 0.5363257125750389
+        },
+        "selected_ids": [
+          "cfe-4bcd6cb462fa7c5c-0000",
+          "cfe-4bcd6cb462fa7c5c-0001",
+          "cfe-4bcd6cb462fa7c5c-0003"
+        ],
+        "selected_logit_gaps": [
+          7.265625,
+          0.587890625,
+          6.71875
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 42.333333333333336,
+          "mean_normalized_edit_distance": 0.22483007780121533,
+          "mean_teacher_confidence": 0.8803252180417379
+        }
+      },
+      {
+        "anchor_id": "yelp:train:93868",
+        "candidate_count": 16,
+        "eligible_count": 11,
+        "eligible_ids": [
+          "cfe-335cfc727f7a13c8-0000",
+          "cfe-335cfc727f7a13c8-0001",
+          "cfe-335cfc727f7a13c8-0002",
+          "cfe-335cfc727f7a13c8-0003",
+          "cfe-335cfc727f7a13c8-0004",
+          "cfe-335cfc727f7a13c8-0006",
+          "cfe-335cfc727f7a13c8-0007",
+          "cfe-335cfc727f7a13c8-0008",
+          "cfe-335cfc727f7a13c8-0009",
+          "cfe-335cfc727f7a13c8-0013",
+          "cfe-335cfc727f7a13c8-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 23.886130788103127,
+          "mean_cosine_distance": 0.11109408816492168,
+          "mean_pairwise_angle": 0.4168916278143876,
+          "min_angle_degrees": 3.7889182372047876,
+          "min_cosine_distance": 0.002185732120935757,
+          "min_pairwise_angle": 0.06612909832808306
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 20.636363636363637,
+          "mean_normalized_edit_distance": 0.23450413223140495,
+          "mean_teacher_confidence": 0.9643240679394115
+        },
+        "rejected": {
+          "validation_failure": 5
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 29.763583353872097,
+          "mean_cosine_distance": 0.16487075168811358,
+          "mean_pairwise_angle": 0.5194725267168446,
+          "min_angle_degrees": 7.786189643834717,
+          "min_cosine_distance": 0.009219475945371869,
+          "min_pairwise_angle": 0.13589464546960042
+        },
+        "selected_ids": [
+          "cfe-335cfc727f7a13c8-0000",
+          "cfe-335cfc727f7a13c8-0001",
+          "cfe-335cfc727f7a13c8-0002"
+        ],
+        "selected_logit_gaps": [
+          7.09375,
+          7.4375,
+          5.953125
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 18.666666666666668,
+          "mean_normalized_edit_distance": 0.21212121212121215,
+          "mean_teacher_confidence": 0.9986636837323507
+        }
+      },
+      {
+        "anchor_id": "yelp:train:154000",
+        "candidate_count": 16,
+        "eligible_count": 15,
+        "eligible_ids": [
+          "cfe-b745b68b86bd1f40-0000",
+          "cfe-b745b68b86bd1f40-0001",
+          "cfe-b745b68b86bd1f40-0002",
+          "cfe-b745b68b86bd1f40-0003",
+          "cfe-b745b68b86bd1f40-0004",
+          "cfe-b745b68b86bd1f40-0005",
+          "cfe-b745b68b86bd1f40-0006",
+          "cfe-b745b68b86bd1f40-0007",
+          "cfe-b745b68b86bd1f40-0008",
+          "cfe-b745b68b86bd1f40-0009",
+          "cfe-b745b68b86bd1f40-0010",
+          "cfe-b745b68b86bd1f40-0011",
+          "cfe-b745b68b86bd1f40-0012",
+          "cfe-b745b68b86bd1f40-0013",
+          "cfe-b745b68b86bd1f40-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 6.272302838051277,
+          "mean_cosine_distance": 0.007089795528044055,
+          "mean_pairwise_angle": 0.10947233620617948,
+          "min_angle_degrees": 2.0797651014065903,
+          "min_cosine_distance": 0.0006587272451730186,
+          "min_pairwise_angle": 0.03629874868761875
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 65.53333333333333,
+          "mean_normalized_edit_distance": 0.3382121811603115,
+          "mean_teacher_confidence": 0.9992971261342366
+        },
+        "rejected": {
+          "validation_failure": 1
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 6.784095108500569,
+          "mean_cosine_distance": 0.007075318404418218,
+          "mean_pairwise_angle": 0.11840479641177688,
+          "min_angle_degrees": 6.046144172453006,
+          "min_cosine_distance": 0.005562611006828977,
+          "min_pairwise_angle": 0.10552512285957279
+        },
+        "selected_ids": [
+          "cfe-b745b68b86bd1f40-0000",
+          "cfe-b745b68b86bd1f40-0002",
+          "cfe-b745b68b86bd1f40-0006"
+        ],
+        "selected_logit_gaps": [
+          7.3125,
+          7.15625,
+          7.296875
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 57.333333333333336,
+          "mean_normalized_edit_distance": 0.2891116352201258,
+          "mean_teacher_confidence": 0.999292234579722
+        }
+      },
+      {
+        "anchor_id": "yelp:train:58025",
+        "candidate_count": 16,
+        "eligible_count": 11,
+        "eligible_ids": [
+          "cfe-f4ea0dc25787f400-0000",
+          "cfe-f4ea0dc25787f400-0001",
+          "cfe-f4ea0dc25787f400-0003",
+          "cfe-f4ea0dc25787f400-0004",
+          "cfe-f4ea0dc25787f400-0005",
+          "cfe-f4ea0dc25787f400-0006",
+          "cfe-f4ea0dc25787f400-0008",
+          "cfe-f4ea0dc25787f400-0009",
+          "cfe-f4ea0dc25787f400-0010",
+          "cfe-f4ea0dc25787f400-0012",
+          "cfe-f4ea0dc25787f400-0014"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 69.367312121974,
+          "mean_cosine_distance": 0.7023002394424037,
+          "mean_pairwise_angle": 1.2106879897870204,
+          "min_angle_degrees": 4.138241840108152,
+          "min_cosine_distance": 0.0026071599223518316,
+          "min_pairwise_angle": 0.07222594535367598
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 26.363636363636363,
+          "mean_normalized_edit_distance": 0.1375031152171711,
+          "mean_teacher_confidence": 0.9783036437901583
+        },
+        "rejected": {
+          "validation_failure": 5
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 48.49966527642092,
+          "mean_cosine_distance": 0.43401568808405405,
+          "mean_pairwise_angle": 0.8464788451887107,
+          "min_angle_degrees": 6.781815365343067,
+          "min_cosine_distance": 0.006996962646948712,
+          "min_pairwise_angle": 0.11836500738757866
+        },
+        "selected_ids": [
+          "cfe-f4ea0dc25787f400-0000",
+          "cfe-f4ea0dc25787f400-0001",
+          "cfe-f4ea0dc25787f400-0003"
+        ],
+        "selected_logit_gaps": [
+          6.796875,
+          6.546875,
+          5.015625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 21.666666666666668,
+          "mean_normalized_edit_distance": 0.11513577803401033,
+          "mean_teacher_confidence": 0.9969538847605387
+        }
+      },
+      {
+        "anchor_id": "yelp:train:323363",
+        "candidate_count": 16,
+        "eligible_count": 9,
+        "eligible_ids": [
+          "cfe-842ccbee7ad13ded-0000",
+          "cfe-842ccbee7ad13ded-0001",
+          "cfe-842ccbee7ad13ded-0002",
+          "cfe-842ccbee7ad13ded-0003",
+          "cfe-842ccbee7ad13ded-0007",
+          "cfe-842ccbee7ad13ded-0008",
+          "cfe-842ccbee7ad13ded-0010",
+          "cfe-842ccbee7ad13ded-0013",
+          "cfe-842ccbee7ad13ded-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 9.247532946028478,
+          "mean_cosine_distance": 0.017130761133317993,
+          "mean_pairwise_angle": 0.16139989759484802,
+          "min_angle_degrees": 1.3385297955761253,
+          "min_cosine_distance": 0.00027287331898540046,
+          "min_pairwise_angle": 0.023361752068850015
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 32.666666666666664,
+          "mean_normalized_edit_distance": 0.208067940552017,
+          "mean_teacher_confidence": 0.9990045097139146
+        },
+        "rejected": {
+          "validation_failure": 7
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 12.633097072477872,
+          "mean_cosine_distance": 0.025779022804403955,
+          "mean_pairwise_angle": 0.22048913863879557,
+          "min_angle_degrees": 8.052878349259997,
+          "min_cosine_distance": 0.0098607960044661,
+          "min_pairwise_angle": 0.1405492414571528
+        },
+        "selected_ids": [
+          "cfe-842ccbee7ad13ded-0000",
+          "cfe-842ccbee7ad13ded-0001",
+          "cfe-842ccbee7ad13ded-0002"
+        ],
+        "selected_logit_gaps": [
+          7.109375,
+          6.421875,
+          6.65625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 40.666666666666664,
+          "mean_normalized_edit_distance": 0.25902335456475584,
+          "mean_teacher_confidence": 0.9987586537996928
+        }
+      }
+    ],
+    "per_anchor_quota": 3,
+    "pool_diversity": {
+      "mean_angle_degrees": 86.1698295400721,
+      "mean_cosine_distance": 0.9620075335151851,
+      "mean_pairwise_angle": 1.5039472413565291,
+      "min_angle_degrees": 1.3385297955761253,
+      "min_cosine_distance": 0.00027287331898540046,
+      "min_pairwise_angle": 0.023361752068850015
+    },
+    "pool_sha256": "1472d3e5122c1188b2a63e520993c68b3ba98f482777f00e721b8a67759f3ae6",
+    "pool_statistics": {
+      "mean_edit_distance": 51.333333333333336,
+      "mean_normalized_edit_distance": 0.2735071603082496,
+      "mean_teacher_confidence": 0.987040827009413
+    },
+    "proof": {
+      "certificate": "adjacent_finite_distance_thresholds",
+      "certified_optimal": true,
+      "lexicographic_ties_certified": true,
+      "lower_bound": 0.004061333925634347,
+      "next_infeasible_threshold": 0.004114978534672797,
+      "numeric_scope": "float64 cached representations/logits; integer MILP conflicts",
+      "solver_calls": [
+        {
+          "conflict_count": 2028,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0024725039984332398,
+          "status": 2,
+          "threshold": 1.0014081253483573
+        },
+        {
+          "conflict_count": 1040,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0014575719978893176,
+          "status": 2,
+          "threshold": 0.09679833700214202
+        },
+        {
+          "conflict_count": 546,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0009862170118140057,
+          "status": 2,
+          "threshold": 0.041298089289544926
+        },
+        {
+          "conflict_count": 299,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0007065069949021563,
+          "status": 2,
+          "threshold": 0.024753313594977566
+        },
+        {
+          "conflict_count": 175,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0006077300058677793,
+          "status": 2,
+          "threshold": 0.00813319052062389
+        },
+        {
+          "conflict_count": 113,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "optimality",
+          "seconds": 0.000662006001221016,
+          "status": 0,
+          "threshold": 0.003232264551043418
+        },
+        {
+          "conflict_count": 152,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.00061912699311506,
+          "status": 2,
+          "threshold": 0.004977478020017356
+        },
+        {
+          "conflict_count": 140,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "optimality",
+          "seconds": 0.0007718809938523918,
+          "status": 0,
+          "threshold": 0.0040590448298369886
+        },
+        {
+          "conflict_count": 146,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0006111440015956759,
+          "status": 2,
+          "threshold": 0.004512824654940628
+        },
+        {
+          "conflict_count": 143,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0006067410140531138,
+          "status": 2,
+          "threshold": 0.004298717264195728
+        },
+        {
+          "conflict_count": 142,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0006032880046404898,
+          "status": 2,
+          "threshold": 0.004114978534672797
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0007620450051035732,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0007867329986765981,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.00040360999992117286,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0003855740069411695,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0003879879950545728,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0003840909921564162,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0007070269930409268,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0007225680019473657,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006836729880888015,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006861549918539822,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.00039584600017406046,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006659699865849689,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006845019961474463,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005492030031746253,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0003912719985237345,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005150630022399127,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0003842389996862039,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.00038380200567189604,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0003726169961737469,
+          "status": 2,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005173060053493828,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000532291000126861,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        },
+        {
+          "conflict_count": 141,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005042609991505742,
+          "status": 0,
+          "threshold": 0.004061333925634347
+        }
+      ],
+      "time_limit_seconds": 60.0,
+      "upper_bound": 0.004061333925634347
+    },
+    "require_teacher_flip": false,
+    "schema_version": 1,
+    "selected_count": 24,
+    "selected_diversity": {
+      "mean_angle_degrees": 87.49620745850993,
+      "mean_cosine_distance": 0.9762276501280253,
+      "mean_pairwise_angle": 1.527096903159018,
+      "min_angle_degrees": 5.16557978526995,
+      "min_cosine_distance": 0.004061333925634347,
+      "min_pairwise_angle": 0.09015637502742231
+    },
+    "selected_ids": [
+      "cfe-2c84a39f094cf9d4-0000",
+      "cfe-2c84a39f094cf9d4-0001",
+      "cfe-2c84a39f094cf9d4-0003",
+      "cfe-92d8f6705e416629-0002",
+      "cfe-92d8f6705e416629-0008",
+      "cfe-92d8f6705e416629-0009",
+      "cfe-c2b8eb099a6475ab-0000",
+      "cfe-c2b8eb099a6475ab-0001",
+      "cfe-c2b8eb099a6475ab-0002",
+      "cfe-4bcd6cb462fa7c5c-0000",
+      "cfe-4bcd6cb462fa7c5c-0001",
+      "cfe-4bcd6cb462fa7c5c-0003",
+      "cfe-335cfc727f7a13c8-0000",
+      "cfe-335cfc727f7a13c8-0001",
+      "cfe-335cfc727f7a13c8-0002",
+      "cfe-b745b68b86bd1f40-0000",
+      "cfe-b745b68b86bd1f40-0002",
+      "cfe-b745b68b86bd1f40-0006",
+      "cfe-f4ea0dc25787f400-0000",
+      "cfe-f4ea0dc25787f400-0001",
+      "cfe-f4ea0dc25787f400-0003",
+      "cfe-842ccbee7ad13ded-0000",
+      "cfe-842ccbee7ad13ded-0001",
+      "cfe-842ccbee7ad13ded-0002"
+    ],
+    "selected_statistics": {
+      "mean_edit_distance": 41.416666666666664,
+      "mean_normalized_edit_distance": 0.23230773220225345,
+      "mean_teacher_confidence": 0.9801079084475836
+    },
+    "selection_seconds": 0.055032702002790757,
+    "solver_seconds": 0.021910552983172238,
+    "tie_break": "lexicographic selected indices in anchor order then candidate ID order"
+  },
+  "signature": "19a79aa42626761dcaad7ab3d9ce4bdcc618f1c262277522a156e695f1ced3b9",
+  "source_loss": "text-classification/ted_no_trainer.py:897-935",
+  "total_count": 32,
+  "training_ids": [
+    "yelp:train:197433",
+    "yelp:train:452846",
+    "yelp:train:84679",
+    "yelp:train:410099",
+    "yelp:train:93868",
+    "yelp:train:154000",
+    "yelp:train:58025",
+    "yelp:train:323363",
+    "cfe-2c84a39f094cf9d4-0000",
+    "cfe-2c84a39f094cf9d4-0001",
+    "cfe-2c84a39f094cf9d4-0003",
+    "cfe-92d8f6705e416629-0002",
+    "cfe-92d8f6705e416629-0008",
+    "cfe-92d8f6705e416629-0009",
+    "cfe-c2b8eb099a6475ab-0000",
+    "cfe-c2b8eb099a6475ab-0001",
+    "cfe-c2b8eb099a6475ab-0002",
+    "cfe-4bcd6cb462fa7c5c-0000",
+    "cfe-4bcd6cb462fa7c5c-0001",
+    "cfe-4bcd6cb462fa7c5c-0003",
+    "cfe-335cfc727f7a13c8-0000",
+    "cfe-335cfc727f7a13c8-0001",
+    "cfe-335cfc727f7a13c8-0002",
+    "cfe-b745b68b86bd1f40-0000",
+    "cfe-b745b68b86bd1f40-0002",
+    "cfe-b745b68b86bd1f40-0006",
+    "cfe-f4ea0dc25787f400-0000",
+    "cfe-f4ea0dc25787f400-0001",
+    "cfe-f4ea0dc25787f400-0003",
+    "cfe-842ccbee7ad13ded-0000",
+    "cfe-842ccbee7ad13ded-0001",
+    "cfe-842ccbee7ad13ded-0002"
+  ]
+}

@@ -1,7 +1,8 @@
 """Local, resumable counterfactual generation; no hosted model APIs.
 
-One sampled rewrite is produced per prompt. The eight strategy prompts are an
-experimental intervention, not proof that the resulting perturbations differ.
+One sampled rewrite is produced per prompt. Strategy versions cycle eight editing
+instructions; the paper version repeatedly samples one fixed task prompt. The
+strategy prompts are an experimental intervention, not proof of distinct edits.
 All attempts (including malformed or repeated outputs) remain in JSONL caches.
 """
 from __future__ import annotations
@@ -29,6 +30,56 @@ STRATEGIES = {
 }
 PROMPT_VERSION = "diverse-cod-multiclass-rewrite-v2"
 LEGACY_PROMPT_VERSION = "diverse-cod-single-rewrite-v1"
+PAPER_PROMPT_VERSION = "cod-paper-repeated-v1"
+PAPER_PROMPT_SOURCE = "https://arxiv.org/pdf/2510.21631#page=21"
+# Hamman et al., Appendix C.2 (arXiv:2510.21631v1, printed page 21).
+# Wording and paragraph boundaries are transcribed from the published boxes;
+# visual PDF line wraps are joined. These differ from cfx-generator/prompts.py.
+# The placeholder named "sentiment" is deliberately filled with the teacher's
+# prediction, as in our strategy branch, rather than the dataset's true label.
+# Thus this is a prompt-wording ablation, not an exact paper reproduction when
+# the teacher misclassifies an original. Generation sampling is also unchanged.
+PAPER_PROMPT_TEMPLATES = {
+    "sentiment": (
+        "You are an AI assistant tasked with generating counterfactual explanations for sentiment analysis.\n"
+        "Given a sentence and its true sentiment label, your goal is to make the minimal necessary change to flip "
+        "the sentiment while preserving the structure and meaning as much as possible.\n\n"
+        "For example, if the input is:\n"
+        'Sentence: "I love this movie."\n'
+        "True sentiment: Positive\n"
+        'A suitable counterfactual explanation would be: "I dislike this movie."\n\n'
+        "Now, generate a counterfactual explanation for the following sentence:\n"
+        "Sentence: {sentence}\n"
+        "True sentiment: {sentiment}\n"
+        "Return only the counterfactual sentence, without any additional information."
+    ),
+    "yelp": (
+        "You are an AI assistant tasked with generating counterfactual explanations for sentiment analysis of Yelp reviews.\n"
+        "Given a sentence (a Yelp review) and its true sentiment label (positive or negative), your goal is to make "
+        "the minimal necessary change to flip the sentiment while preserving the structure and meaning as much as possible.\n\n"
+        "For example, if the input is:\n"
+        'Sentence: "This restaurant is fantastic, the food was amazing!"\n'
+        "True sentiment: Positive\n"
+        'A suitable counterfactual explanation would be: "This restaurant is terrible, the food was awful!"\n\n'
+        "Now, generate a counterfactual explanation for the following sentence:\n"
+        "Sentence: {sentence}\n"
+        "True sentiment: {sentiment}\n"
+        "Return only the counterfactual sentence, without any additional information."
+    ),
+    "cola": (
+        "You are an AI assistant tasked with generating counterfactual explanations for grammaticality judgment.\n"
+        "Given a sentence and its true grammaticality label (Acceptable or Unacceptable), your goal is to make "
+        "the minimal necessary change to flip the grammaticality while preserving the structure and meaning as much as possible.\n\n"
+        "For example, if the input is:\n"
+        'Sentence: "She is going to the store."\n'
+        "True grammaticality: Acceptable\n"
+        'A suitable counterfactual explanation would be: "She is go to the store."\n\n'
+        "Now, generate a counterfactual explanation for the following sentence:\n"
+        "Sentence: {sentence}\n"
+        "True grammaticality: {sentiment}\n"
+        "Return only the counterfactual sentence, without any additional information."
+    ),
+}
 # Preserved verbatim from commit 9b38edd for the original primary SST-2 study.
 LEGACY_STRATEGIES = {
     "lexical": "Replace the most important evaluative word or short phrase with an opposite evaluation.",
@@ -47,7 +98,19 @@ def prompt_strategies(version):
         return LEGACY_STRATEGIES
     if version == PROMPT_VERSION:
         return STRATEGIES
+    if version == PAPER_PROMPT_VERSION:
+        return {"paper": ""}
     raise ValueError(f'Unknown prompt_version: {version}')
+
+
+def paper_prompt_family(label_names, task_description=None):
+    """Choose one of the paper's three binary-task templates, without variants."""
+    labels = list(label_names)
+    if labels == ["unacceptable", "acceptable"]:
+        return "cola"
+    if labels == ["negative", "positive"]:
+        return "yelp" if "yelp" in (task_description or "").casefold() else "sentiment"
+    raise ValueError("The paper prompt supports only binary sentiment or grammatical acceptability labels")
 
 
 def _hash(value):
@@ -120,6 +183,15 @@ def build_prompt(anchor, strategy, target_label=None, label_names=None, task_des
     if not 0 <= int(target_label) < len(label_names) or int(target_label) == prediction:
         raise ValueError("Target must be a different valid class")
     source, target = label_names[prediction], label_names[int(target_label)]
+    if prompt_version == PAPER_PROMPT_VERSION:
+        if strategy != "paper":
+            raise ValueError("The paper prompt has one fixed strategy: paper")
+        family = paper_prompt_family(label_names, task_description)
+        return [
+            {"role": "system", "content": ""},
+            {"role": "user", "content": PAPER_PROMPT_TEMPLATES[family].format(
+                sentence=anchor["text"], sentiment=source)},
+        ]
     if prompt_version == LEGACY_PROMPT_VERSION:
         return [
             {"role": "system", "content": "You edit movie-review text for a sentiment research experiment. Output only one revised review, without labels, explanations, alternatives, or quotation marks."},
@@ -167,9 +239,13 @@ def generation_settings(config):
     }
     # v1 always uses the fixed movie-review task and labels. Excluding unused
     # v2 fields preserves the cache identity of the historical implementation.
-    if version == PROMPT_VERSION:
+    if version in {PROMPT_VERSION, PAPER_PROMPT_VERSION}:
         settings['label_names'] = labels
         settings['task_description'] = config.get('task_description', 'movie-review sentiment')
+    if version == PAPER_PROMPT_VERSION:
+        settings['paper_prompt_family'] = paper_prompt_family(labels, settings['task_description'])
+        settings['paper_prompt_source'] = PAPER_PROMPT_SOURCE
+        settings['source_label_policy'] = 'teacher_prediction'
     if settings["batch_size"] <= 0 or settings["candidates_per_round"] <= 0:
         raise ValueError("generation batch size and candidate count must be positive")
     return settings

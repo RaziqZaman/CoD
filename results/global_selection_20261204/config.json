@@ -1,0 +1,59 @@
+{
+  "artifacts_dir": "artifacts/global_selection_20261204",
+  "budget": 32,
+  "cfe_per_anchor": 3,
+  "datasets": [
+    "amazon",
+    "cola",
+    "imdb",
+    "sst2",
+    "yelp",
+    "sentiment140"
+  ],
+  "experiment": "global_selection_two_prompts_600_v1",
+  "generation_candidates": 16,
+  "generation_max_rounds": 5,
+  "generator_configs": {
+    "phi35_mini": "diverse_cod/config/generator_suite_phi35.json",
+    "qwen25_15b": "diverse_cod/config/generator_suite_qwen15.json",
+    "qwen25_3b": "diverse_cod/config/generator_suite_qwen3.json",
+    "smollm2_17b": "diverse_cod/config/generator_suite_smollm.json"
+  },
+  "methods": [
+    "global_diverse",
+    "global_boundary"
+  ],
+  "original_count": 8,
+  "prompts": {
+    "paper": "cod-paper-repeated-v1",
+    "strategy": "diverse-cod-multiclass-rewrite-v2"
+  },
+  "protocol": {
+    "boundary_objective": "Globally minimize the sum of absolute binary teacher-logit margins with exactly three selections per anchor. Nominal eligibility allows either teacher-predicted class; strict eligibility requires a target-class flip.",
+    "candidate_budget": "16 initial attempts per anchor; up to 80. Retry the union of deficient anchors in BOTH prompt arms so each original gets the same attempt count across prompts.",
+    "comparisons": "Paired global_diverse minus global_boundary within each generator/prompt/policy; paired paper minus strategy; paired strict minus nominal for Phi. Seed intervals are exploratory and conditional on fixed data/pools.",
+    "diversity_objective": "Globally maximize minimum cosine distance among the 24 normalized own-anchor teacher-representation displacement vectors, including cross-anchor pairs, with exactly three selections per anchor. Require an optimality certificate.",
+    "eligibility": "Shared surface, representation, overlap and duplicate filters. Reject eligible duplicate text across anchors symmetrically, including nominal teacher-nonflips.",
+    "evaluation": "No development/evaluation labels or student performance select pools, candidates, retries, or checkpoints. Evaluate the final checkpoint once per fit.",
+    "generation": "Same model revision, NF4 precision, temperature 0.9, top-p 0.95, token limit, and generation seed across prompt arms.",
+    "historical_controls": "Archived CoD/random/greedy results are contextual only; new pools and sanitation can differ. This 600-cell grid does not rerun those controls.",
+    "outcomes": "Record every planned cell; report infeasibility and uncertified optimization without padding, imputation, anchor replacement, or presenting approximate solutions as global optima.",
+    "paper_prompt": "Appendix C.2 text with repeated stochastic sampling; no editing-strategy variation. This is a prompt control, not an exact paper reproduction.",
+    "phi_pool_policy": "Both nominal and strict selections use the same final pool. Phi retries require three strict-eligible candidates per original for BOTH prompts.",
+    "scope": "480 nominal-label fits plus 120 Phi teacher-flip-required fits; 600 planned cells",
+    "source_class": "Use the frozen teacher prediction in BOTH prompts, including the paper-template control; original supplied label remains the original training label."
+  },
+  "results_dir": "results/global_selection_20261204",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "selection_time_limit": 60.0,
+  "source_root": "artifacts/generator_suite",
+  "strict_generators": [
+    "phi35_mini"
+  ]
+}

@@ -1,0 +1,1555 @@
+{
+  "attempts_per_anchor": {
+    "amazon:train:1022697": 16,
+    "amazon:train:1166745": 16,
+    "amazon:train:136635": 16,
+    "amazon:train:1422180": 16,
+    "amazon:train:2732486": 16,
+    "amazon:train:3004218": 16,
+    "amazon:train:445247": 16,
+    "amazon:train:656858": 16
+  },
+  "budget": 32,
+  "condition": "global_diverse",
+  "config": {
+    "adam_betas": [
+      0.9,
+      0.98
+    ],
+    "adam_epsilon": 1e-06,
+    "artifacts_dir": "artifacts/global_selection_20261204/smollm2_17b/strategy",
+    "budgets": [
+      32
+    ],
+    "checkpoint_steps": 20,
+    "conditions": [
+      "kd",
+      "cod",
+      "random_8",
+      "diverse_8"
+    ],
+    "dataset_revisions": {
+      "amazon": "9d9c45c18f8c3cf1b23a3c27917b60cbf28f3289",
+      "cola": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+      "imdb": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+      "sentiment140": "ebf994e10438af50cfb24263710d465e83684cd2",
+      "sst2": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+      "yelp": "c1f9ee939b7d05667af864ee1cb066393154bf85"
+    },
+    "dataset_settings": {
+      "amazon": {
+        "dev_size": 100,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "Amazon review sentiment classification"
+      },
+      "cola": {
+        "dev_size": 1000,
+        "label_names": [
+          "unacceptable",
+          "acceptable"
+        ],
+        "task_description": "grammatical acceptability classification"
+      },
+      "imdb": {
+        "dev_size": 100,
+        "generation_max_new_tokens": 768,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "movie-review sentiment classification"
+      },
+      "sentiment140": {
+        "dev_size": 1600,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "tweet sentiment classification",
+        "teacher_train_batch_size": 32
+      },
+      "sst2": {
+        "dev_size": 1000,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "sentence sentiment classification"
+      },
+      "yelp": {
+        "dev_size": 1000,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "Yelp review sentiment classification",
+        "teacher_train_batch_size": 64
+      }
+    },
+    "datasets": [
+      "amazon",
+      "cola",
+      "imdb",
+      "sst2",
+      "yelp",
+      "sentiment140"
+    ],
+    "dev_sampling": "proportional",
+    "dev_size": 100,
+    "epochs": 10,
+    "eval_batch_size": 32,
+    "experiment": "generator_robustness_smollm2_17b_budget32_v1",
+    "generation_batch_size": 4,
+    "generation_candidates": 16,
+    "generation_max_new_tokens": 128,
+    "generation_max_rounds": 5,
+    "generation_seed": 481,
+    "generator_model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+    "generator_precision": "4bit",
+    "generator_revision": "31b70e2e869a7173562077fd711b654946d38674",
+    "gradient_accumulation": 1,
+    "kl_alpha": 20.0,
+    "label_names": [
+      "negative",
+      "positive"
+    ],
+    "learning_rate": 5e-05,
+    "max_grad_norm": 1.0,
+    "max_length": 256,
+    "prompt_version": "diverse-cod-multiclass-rewrite-v2",
+    "require_teacher_flip": false,
+    "results_dir": "results/global_selection_20261204/smollm2_17b/strategy",
+    "save_student": false,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "split_seed": 1729,
+    "student_model": "microsoft/deberta-v3-small",
+    "student_revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+    "task_description": "Amazon review sentiment classification",
+    "teacher_base_model": "microsoft/deberta-v3-base",
+    "teacher_base_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+    "teacher_batch_size": 16,
+    "teacher_cache_dir": "artifacts/global_selection_20261204/smollm2_17b/teacher_cache/amazon",
+    "teacher_epochs": 8,
+    "teacher_gradient_accumulation": 1,
+    "teacher_max_train_samples": 5000,
+    "teacher_models": {
+      "amazon": "artifacts/paper_reproduction/teachers_released_5k/amazon",
+      "cola": "artifacts/paper_reproduction/teachers_released_5k/cola",
+      "imdb": "artifacts/paper_reproduction/teachers_released_5k/imdb",
+      "sentiment140": "artifacts/paper_reproduction/teachers_released_5k/sentiment140",
+      "sst2": "cliang1453/deberta-v3-base-sst2",
+      "yelp": "artifacts/paper_reproduction/teachers_released_5k/yelp"
+    },
+    "teacher_revisions": {
+      "sst2": "a579fa751a590468d91d02ce4a6bc4618f17681e"
+    },
+    "teacher_train_batch_size": 32,
+    "temperature": 2.0,
+    "train_batch_size": 8,
+    "weight_decay": 0.0
+  },
+  "dataset": "amazon",
+  "generator": "smollm2_17b",
+  "optimizer_steps": 40,
+  "policy": "nominal",
+  "pool_sha256": "83cb43dcffa0ce956e23c61d9774fa41357cb372cc324d7b1e624b240ab9e9bc",
+  "pool_signature": "5c53ad1bbb8f7512c3799fc5d5fa9035dd01ea8d074805d60eb878724d1dad08",
+  "prompt": "strategy",
+  "real_count": 8,
+  "seed": 0,
+  "selection": {
+    "certified_optimal": true,
+    "eligible_count": 117,
+    "eligible_ids": [
+      "cfe-e99a8c4b89cc45e3-0000",
+      "cfe-e99a8c4b89cc45e3-0001",
+      "cfe-e99a8c4b89cc45e3-0002",
+      "cfe-e99a8c4b89cc45e3-0003",
+      "cfe-e99a8c4b89cc45e3-0004",
+      "cfe-e99a8c4b89cc45e3-0005",
+      "cfe-e99a8c4b89cc45e3-0006",
+      "cfe-e99a8c4b89cc45e3-0007",
+      "cfe-e99a8c4b89cc45e3-0008",
+      "cfe-e99a8c4b89cc45e3-0009",
+      "cfe-e99a8c4b89cc45e3-0010",
+      "cfe-e99a8c4b89cc45e3-0011",
+      "cfe-e99a8c4b89cc45e3-0012",
+      "cfe-e99a8c4b89cc45e3-0013",
+      "cfe-e99a8c4b89cc45e3-0014",
+      "cfe-e99a8c4b89cc45e3-0015",
+      "cfe-48de78e520e54c40-0000",
+      "cfe-48de78e520e54c40-0001",
+      "cfe-48de78e520e54c40-0002",
+      "cfe-48de78e520e54c40-0003",
+      "cfe-48de78e520e54c40-0004",
+      "cfe-48de78e520e54c40-0005",
+      "cfe-48de78e520e54c40-0006",
+      "cfe-48de78e520e54c40-0007",
+      "cfe-48de78e520e54c40-0009",
+      "cfe-48de78e520e54c40-0010",
+      "cfe-48de78e520e54c40-0011",
+      "cfe-48de78e520e54c40-0012",
+      "cfe-48de78e520e54c40-0013",
+      "cfe-48de78e520e54c40-0015",
+      "cfe-23506b3d4c51cfb5-0000",
+      "cfe-23506b3d4c51cfb5-0001",
+      "cfe-23506b3d4c51cfb5-0002",
+      "cfe-23506b3d4c51cfb5-0003",
+      "cfe-23506b3d4c51cfb5-0004",
+      "cfe-23506b3d4c51cfb5-0005",
+      "cfe-23506b3d4c51cfb5-0006",
+      "cfe-23506b3d4c51cfb5-0007",
+      "cfe-23506b3d4c51cfb5-0008",
+      "cfe-23506b3d4c51cfb5-0009",
+      "cfe-23506b3d4c51cfb5-0011",
+      "cfe-23506b3d4c51cfb5-0012",
+      "cfe-23506b3d4c51cfb5-0013",
+      "cfe-23506b3d4c51cfb5-0014",
+      "cfe-23506b3d4c51cfb5-0015",
+      "cfe-8c3d068f052a6f17-0000",
+      "cfe-8c3d068f052a6f17-0001",
+      "cfe-8c3d068f052a6f17-0002",
+      "cfe-8c3d068f052a6f17-0003",
+      "cfe-8c3d068f052a6f17-0004",
+      "cfe-8c3d068f052a6f17-0005",
+      "cfe-8c3d068f052a6f17-0006",
+      "cfe-8c3d068f052a6f17-0007",
+      "cfe-8c3d068f052a6f17-0008",
+      "cfe-8c3d068f052a6f17-0009",
+      "cfe-8c3d068f052a6f17-0010",
+      "cfe-8c3d068f052a6f17-0011",
+      "cfe-8c3d068f052a6f17-0012",
+      "cfe-8c3d068f052a6f17-0013",
+      "cfe-8c3d068f052a6f17-0014",
+      "cfe-8c3d068f052a6f17-0015",
+      "cfe-0127f09afd0370ec-0001",
+      "cfe-0127f09afd0370ec-0002",
+      "cfe-0127f09afd0370ec-0003",
+      "cfe-0127f09afd0370ec-0004",
+      "cfe-0127f09afd0370ec-0005",
+      "cfe-0127f09afd0370ec-0006",
+      "cfe-0127f09afd0370ec-0008",
+      "cfe-0127f09afd0370ec-0009",
+      "cfe-0127f09afd0370ec-0010",
+      "cfe-0127f09afd0370ec-0011",
+      "cfe-0127f09afd0370ec-0012",
+      "cfe-0127f09afd0370ec-0013",
+      "cfe-0127f09afd0370ec-0014",
+      "cfe-0127f09afd0370ec-0015",
+      "cfe-6d4ff058c9bed545-0000",
+      "cfe-6d4ff058c9bed545-0001",
+      "cfe-6d4ff058c9bed545-0002",
+      "cfe-6d4ff058c9bed545-0003",
+      "cfe-6d4ff058c9bed545-0004",
+      "cfe-6d4ff058c9bed545-0005",
+      "cfe-6d4ff058c9bed545-0006",
+      "cfe-6d4ff058c9bed545-0007",
+      "cfe-6d4ff058c9bed545-0008",
+      "cfe-6d4ff058c9bed545-0009",
+      "cfe-6d4ff058c9bed545-0010",
+      "cfe-6d4ff058c9bed545-0011",
+      "cfe-6d4ff058c9bed545-0012",
+      "cfe-6d4ff058c9bed545-0013",
+      "cfe-6d4ff058c9bed545-0014",
+      "cfe-17efaf6f29a3016b-0000",
+      "cfe-17efaf6f29a3016b-0002",
+      "cfe-17efaf6f29a3016b-0003",
+      "cfe-17efaf6f29a3016b-0006",
+      "cfe-17efaf6f29a3016b-0007",
+      "cfe-17efaf6f29a3016b-0008",
+      "cfe-17efaf6f29a3016b-0009",
+      "cfe-17efaf6f29a3016b-0010",
+      "cfe-17efaf6f29a3016b-0011",
+      "cfe-17efaf6f29a3016b-0012",
+      "cfe-17efaf6f29a3016b-0013",
+      "cfe-17efaf6f29a3016b-0014",
+      "cfe-17efaf6f29a3016b-0015",
+      "cfe-abe1c7abb0a3e22e-0000",
+      "cfe-abe1c7abb0a3e22e-0001",
+      "cfe-abe1c7abb0a3e22e-0002",
+      "cfe-abe1c7abb0a3e22e-0003",
+      "cfe-abe1c7abb0a3e22e-0004",
+      "cfe-abe1c7abb0a3e22e-0005",
+      "cfe-abe1c7abb0a3e22e-0006",
+      "cfe-abe1c7abb0a3e22e-0007",
+      "cfe-abe1c7abb0a3e22e-0009",
+      "cfe-abe1c7abb0a3e22e-0010",
+      "cfe-abe1c7abb0a3e22e-0011",
+      "cfe-abe1c7abb0a3e22e-0012",
+      "cfe-abe1c7abb0a3e22e-0014",
+      "cfe-abe1c7abb0a3e22e-0015"
+    ],
+    "mean_angle_degrees": 88.31174673115753,
+    "mean_cosine_distance": 0.970694777449802,
+    "mean_edit_distance": 26.833333333333332,
+    "mean_normalized_edit_distance": 0.3560020755657496,
+    "mean_pairwise_angle": 1.5413307486460381,
+    "mean_pool_logit_gap": 2.6709041758480234,
+    "mean_selected_logit_gap": 2.82666015625,
+    "mean_teacher_confidence": 0.9115321238835653,
+    "method": "global_diverse",
+    "min_angle_degrees": 65.10204756391451,
+    "min_cosine_distance": 0.5789966016901658,
+    "min_pairwise_angle": 1.1362450797802617,
+    "objective_name": "maximize_minimum_cosine_distance_all_selected_own_anchor_directions",
+    "objective_value": 0.5789966016901658,
+    "original_count": 8,
+    "per_anchor": [
+      {
+        "anchor_id": "amazon:train:445247",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-e99a8c4b89cc45e3-0000",
+          "cfe-e99a8c4b89cc45e3-0001",
+          "cfe-e99a8c4b89cc45e3-0002",
+          "cfe-e99a8c4b89cc45e3-0003",
+          "cfe-e99a8c4b89cc45e3-0004",
+          "cfe-e99a8c4b89cc45e3-0005",
+          "cfe-e99a8c4b89cc45e3-0006",
+          "cfe-e99a8c4b89cc45e3-0007",
+          "cfe-e99a8c4b89cc45e3-0008",
+          "cfe-e99a8c4b89cc45e3-0009",
+          "cfe-e99a8c4b89cc45e3-0010",
+          "cfe-e99a8c4b89cc45e3-0011",
+          "cfe-e99a8c4b89cc45e3-0012",
+          "cfe-e99a8c4b89cc45e3-0013",
+          "cfe-e99a8c4b89cc45e3-0014",
+          "cfe-e99a8c4b89cc45e3-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 60.31388469287522,
+          "mean_cosine_distance": 0.5170019979071514,
+          "mean_pairwise_angle": 1.0526758725588816,
+          "min_angle_degrees": 18.461203317433917,
+          "min_cosine_distance": 0.051461705761422616,
+          "min_pairwise_angle": 0.3222087817693217
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 23.4375,
+          "mean_normalized_edit_distance": 0.3323392187688484,
+          "mean_teacher_confidence": 0.7246348261833191
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 72.30648851559694,
+          "mean_cosine_distance": 0.6963619123419525,
+          "mean_pairwise_angle": 1.261986295152634,
+          "min_angle_degrees": 69.01095576739833,
+          "min_cosine_distance": 0.6418105708517894,
+          "min_pairwise_angle": 1.204468398089271
+        },
+        "selected_ids": [
+          "cfe-e99a8c4b89cc45e3-0003",
+          "cfe-e99a8c4b89cc45e3-0005",
+          "cfe-e99a8c4b89cc45e3-0012"
+        ],
+        "selected_logit_gaps": [
+          1.005859375,
+          0.974609375,
+          3.609375
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 28.333333333333332,
+          "mean_normalized_edit_distance": 0.33220779220779223,
+          "mean_teacher_confidence": 0.8106303413709005
+        }
+      },
+      {
+        "anchor_id": "amazon:train:656858",
+        "candidate_count": 16,
+        "eligible_count": 14,
+        "eligible_ids": [
+          "cfe-48de78e520e54c40-0000",
+          "cfe-48de78e520e54c40-0001",
+          "cfe-48de78e520e54c40-0002",
+          "cfe-48de78e520e54c40-0003",
+          "cfe-48de78e520e54c40-0004",
+          "cfe-48de78e520e54c40-0005",
+          "cfe-48de78e520e54c40-0006",
+          "cfe-48de78e520e54c40-0007",
+          "cfe-48de78e520e54c40-0009",
+          "cfe-48de78e520e54c40-0010",
+          "cfe-48de78e520e54c40-0011",
+          "cfe-48de78e520e54c40-0012",
+          "cfe-48de78e520e54c40-0013",
+          "cfe-48de78e520e54c40-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 81.23667977058754,
+          "mean_cosine_distance": 0.8657847435615599,
+          "mean_pairwise_angle": 1.4178475353850242,
+          "min_angle_degrees": 21.91627511346341,
+          "min_cosine_distance": 0.07226973232123224,
+          "min_pairwise_angle": 0.38251116050283035
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 35.92857142857143,
+          "mean_normalized_edit_distance": 0.3035751588502828,
+          "mean_teacher_confidence": 0.9035224957125527
+        },
+        "rejected": {
+          "matches_original": 2
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 87.25244864620618,
+          "mean_cosine_distance": 0.9554062605019702,
+          "mean_pairwise_angle": 1.5228425093035665,
+          "min_angle_degrees": 66.6839350000381,
+          "min_cosine_distance": 0.6041969924312229,
+          "min_pairwise_angle": 1.16385422393655
+        },
+        "selected_ids": [
+          "cfe-48de78e520e54c40-0001",
+          "cfe-48de78e520e54c40-0003",
+          "cfe-48de78e520e54c40-0006"
+        ],
+        "selected_logit_gaps": [
+          3.8671875,
+          3.8359375,
+          0.81640625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 26.666666666666668,
+          "mean_normalized_edit_distance": 0.39004147113390814,
+          "mean_teacher_confidence": 0.8839530944824219
+        }
+      },
+      {
+        "anchor_id": "amazon:train:1422180",
+        "candidate_count": 16,
+        "eligible_count": 15,
+        "eligible_ids": [
+          "cfe-23506b3d4c51cfb5-0000",
+          "cfe-23506b3d4c51cfb5-0001",
+          "cfe-23506b3d4c51cfb5-0002",
+          "cfe-23506b3d4c51cfb5-0003",
+          "cfe-23506b3d4c51cfb5-0004",
+          "cfe-23506b3d4c51cfb5-0005",
+          "cfe-23506b3d4c51cfb5-0006",
+          "cfe-23506b3d4c51cfb5-0007",
+          "cfe-23506b3d4c51cfb5-0008",
+          "cfe-23506b3d4c51cfb5-0009",
+          "cfe-23506b3d4c51cfb5-0011",
+          "cfe-23506b3d4c51cfb5-0012",
+          "cfe-23506b3d4c51cfb5-0013",
+          "cfe-23506b3d4c51cfb5-0014",
+          "cfe-23506b3d4c51cfb5-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 60.87413566351899,
+          "mean_cosine_distance": 0.5330325819292484,
+          "mean_pairwise_angle": 1.0624540966341094,
+          "min_angle_degrees": 15.636159494438806,
+          "min_cosine_distance": 0.037007340899600116,
+          "min_pairwise_angle": 0.27290246554492914
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 34.666666666666664,
+          "mean_normalized_edit_distance": 0.5077640237749026,
+          "mean_teacher_confidence": 0.9163629213968912
+        },
+        "rejected": {
+          "matches_original": 1
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 83.87571571120242,
+          "mean_cosine_distance": 0.8951577556547371,
+          "mean_pairwise_angle": 1.4639074016272196,
+          "min_angle_degrees": 70.68061517005754,
+          "min_cosine_distance": 0.6691663108757497,
+          "min_pairwise_angle": 1.2336094520525558
+        },
+        "selected_ids": [
+          "cfe-23506b3d4c51cfb5-0001",
+          "cfe-23506b3d4c51cfb5-0009",
+          "cfe-23506b3d4c51cfb5-0013"
+        ],
+        "selected_logit_gaps": [
+          1.15234375,
+          3.4296875,
+          1.23046875
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 21.333333333333332,
+          "mean_normalized_edit_distance": 0.3229689608636977,
+          "mean_teacher_confidence": 0.8341529568036398
+        }
+      },
+      {
+        "anchor_id": "amazon:train:1166745",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-8c3d068f052a6f17-0000",
+          "cfe-8c3d068f052a6f17-0001",
+          "cfe-8c3d068f052a6f17-0002",
+          "cfe-8c3d068f052a6f17-0003",
+          "cfe-8c3d068f052a6f17-0004",
+          "cfe-8c3d068f052a6f17-0005",
+          "cfe-8c3d068f052a6f17-0006",
+          "cfe-8c3d068f052a6f17-0007",
+          "cfe-8c3d068f052a6f17-0008",
+          "cfe-8c3d068f052a6f17-0009",
+          "cfe-8c3d068f052a6f17-0010",
+          "cfe-8c3d068f052a6f17-0011",
+          "cfe-8c3d068f052a6f17-0012",
+          "cfe-8c3d068f052a6f17-0013",
+          "cfe-8c3d068f052a6f17-0014",
+          "cfe-8c3d068f052a6f17-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 71.53885047262024,
+          "mean_cosine_distance": 0.7077754246119632,
+          "mean_pairwise_angle": 1.2485884838391248,
+          "min_angle_degrees": 10.012235475150682,
+          "min_cosine_distance": 0.015229351894221699,
+          "min_pairwise_angle": 0.1747464745263583
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 30.5625,
+          "mean_normalized_edit_distance": 0.40275388494116604,
+          "mean_teacher_confidence": 0.916137482970953
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 73.95725907916581,
+          "mean_cosine_distance": 0.7281281353280601,
+          "mean_pairwise_angle": 1.2907976766819134,
+          "min_angle_degrees": 65.6895182261634,
+          "min_cosine_distance": 0.5883189148314755,
+          "min_pairwise_angle": 1.1464983770953765
+        },
+        "selected_ids": [
+          "cfe-8c3d068f052a6f17-0002",
+          "cfe-8c3d068f052a6f17-0003",
+          "cfe-8c3d068f052a6f17-0011"
+        ],
+        "selected_logit_gaps": [
+          3.9375,
+          3.8828125,
+          3.8203125
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 39.0,
+          "mean_normalized_edit_distance": 0.492436974789916,
+          "mean_teacher_confidence": 0.979749321937561
+        }
+      },
+      {
+        "anchor_id": "amazon:train:136635",
+        "candidate_count": 16,
+        "eligible_count": 14,
+        "eligible_ids": [
+          "cfe-0127f09afd0370ec-0001",
+          "cfe-0127f09afd0370ec-0002",
+          "cfe-0127f09afd0370ec-0003",
+          "cfe-0127f09afd0370ec-0004",
+          "cfe-0127f09afd0370ec-0005",
+          "cfe-0127f09afd0370ec-0006",
+          "cfe-0127f09afd0370ec-0008",
+          "cfe-0127f09afd0370ec-0009",
+          "cfe-0127f09afd0370ec-0010",
+          "cfe-0127f09afd0370ec-0011",
+          "cfe-0127f09afd0370ec-0012",
+          "cfe-0127f09afd0370ec-0013",
+          "cfe-0127f09afd0370ec-0014",
+          "cfe-0127f09afd0370ec-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 62.99808749139597,
+          "mean_cosine_distance": 0.5987850134265604,
+          "mean_pairwise_angle": 1.0995240491843141,
+          "min_angle_degrees": 10.45513266367931,
+          "min_cosine_distance": 0.016602688430096046,
+          "min_pairwise_angle": 0.1824764887140089
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 40.642857142857146,
+          "mean_normalized_edit_distance": 0.45227314938341256,
+          "mean_teacher_confidence": 0.9433088302612305
+        },
+        "rejected": {
+          "matches_original": 2
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 73.44162514915395,
+          "mean_cosine_distance": 0.7155962829762602,
+          "mean_pairwise_angle": 1.2817981668682081,
+          "min_angle_degrees": 68.62200858163754,
+          "min_cosine_distance": 0.6354808817930131,
+          "min_pairwise_angle": 1.1976799890813792
+        },
+        "selected_ids": [
+          "cfe-0127f09afd0370ec-0001",
+          "cfe-0127f09afd0370ec-0004",
+          "cfe-0127f09afd0370ec-0014"
+        ],
+        "selected_logit_gaps": [
+          2.2734375,
+          2.625,
+          2.01171875
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 55.0,
+          "mean_normalized_edit_distance": 0.42000785890946074,
+          "mean_teacher_confidence": 0.9070428212483724
+        }
+      },
+      {
+        "anchor_id": "amazon:train:1022697",
+        "candidate_count": 16,
+        "eligible_count": 15,
+        "eligible_ids": [
+          "cfe-6d4ff058c9bed545-0000",
+          "cfe-6d4ff058c9bed545-0001",
+          "cfe-6d4ff058c9bed545-0002",
+          "cfe-6d4ff058c9bed545-0003",
+          "cfe-6d4ff058c9bed545-0004",
+          "cfe-6d4ff058c9bed545-0005",
+          "cfe-6d4ff058c9bed545-0006",
+          "cfe-6d4ff058c9bed545-0007",
+          "cfe-6d4ff058c9bed545-0008",
+          "cfe-6d4ff058c9bed545-0009",
+          "cfe-6d4ff058c9bed545-0010",
+          "cfe-6d4ff058c9bed545-0011",
+          "cfe-6d4ff058c9bed545-0012",
+          "cfe-6d4ff058c9bed545-0013",
+          "cfe-6d4ff058c9bed545-0014"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 59.40210346764014,
+          "mean_cosine_distance": 0.5650405119719902,
+          "mean_pairwise_angle": 1.036762288120661,
+          "min_angle_degrees": 12.780303889072231,
+          "min_cosine_distance": 0.024774543362326207,
+          "min_pairwise_angle": 0.22305838226974659
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 15.2,
+          "mean_normalized_edit_distance": 0.30261121839541244,
+          "mean_teacher_confidence": 0.9137726426124573
+        },
+        "rejected": {
+          "validation_failure": 1
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 81.55633860391652,
+          "mean_cosine_distance": 0.8566302936592104,
+          "mean_pairwise_angle": 1.4234266345096989,
+          "min_angle_degrees": 66.32968023276806,
+          "min_cosine_distance": 0.5985266067606525,
+          "min_pairwise_angle": 1.1576713118568014
+        },
+        "selected_ids": [
+          "cfe-6d4ff058c9bed545-0007",
+          "cfe-6d4ff058c9bed545-0008",
+          "cfe-6d4ff058c9bed545-0010"
+        ],
+        "selected_logit_gaps": [
+          3.6953125,
+          3.65625,
+          2.75
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 19.333333333333332,
+          "mean_normalized_edit_distance": 0.4091141833077317,
+          "mean_teacher_confidence": 0.9634989698727926
+        }
+      },
+      {
+        "anchor_id": "amazon:train:2732486",
+        "candidate_count": 16,
+        "eligible_count": 13,
+        "eligible_ids": [
+          "cfe-17efaf6f29a3016b-0000",
+          "cfe-17efaf6f29a3016b-0002",
+          "cfe-17efaf6f29a3016b-0003",
+          "cfe-17efaf6f29a3016b-0006",
+          "cfe-17efaf6f29a3016b-0007",
+          "cfe-17efaf6f29a3016b-0008",
+          "cfe-17efaf6f29a3016b-0009",
+          "cfe-17efaf6f29a3016b-0010",
+          "cfe-17efaf6f29a3016b-0011",
+          "cfe-17efaf6f29a3016b-0012",
+          "cfe-17efaf6f29a3016b-0013",
+          "cfe-17efaf6f29a3016b-0014",
+          "cfe-17efaf6f29a3016b-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 45.49508561380275,
+          "mean_cosine_distance": 0.40087583035075147,
+          "mean_pairwise_angle": 0.7940390374375634,
+          "min_angle_degrees": 2.9148468106900514,
+          "min_cosine_distance": 0.0012937862782720355,
+          "min_pairwise_angle": 0.050873674037797245
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 22.846153846153847,
+          "mean_normalized_edit_distance": 0.317449450823229,
+          "mean_teacher_confidence": 0.9571211383892939
+        },
+        "rejected": {
+          "validation_failure": 3
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 77.88987102435946,
+          "mean_cosine_distance": 0.7912589980239172,
+          "mean_pairwise_angle": 1.359434703328801,
+          "min_angle_degrees": 71.16753318516632,
+          "min_cosine_distance": 0.6771979350677471,
+          "min_pairwise_angle": 1.2421077746034797
+        },
+        "selected_ids": [
+          "cfe-17efaf6f29a3016b-0000",
+          "cfe-17efaf6f29a3016b-0003",
+          "cfe-17efaf6f29a3016b-0009"
+        ],
+        "selected_logit_gaps": [
+          2.671875,
+          2.7109375,
+          2.703125
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 8.666666666666666,
+          "mean_normalized_edit_distance": 0.13683376890789578,
+          "mean_teacher_confidence": 0.9367420673370361
+        }
+      },
+      {
+        "anchor_id": "amazon:train:3004218",
+        "candidate_count": 16,
+        "eligible_count": 14,
+        "eligible_ids": [
+          "cfe-abe1c7abb0a3e22e-0000",
+          "cfe-abe1c7abb0a3e22e-0001",
+          "cfe-abe1c7abb0a3e22e-0002",
+          "cfe-abe1c7abb0a3e22e-0003",
+          "cfe-abe1c7abb0a3e22e-0004",
+          "cfe-abe1c7abb0a3e22e-0005",
+          "cfe-abe1c7abb0a3e22e-0006",
+          "cfe-abe1c7abb0a3e22e-0007",
+          "cfe-abe1c7abb0a3e22e-0009",
+          "cfe-abe1c7abb0a3e22e-0010",
+          "cfe-abe1c7abb0a3e22e-0011",
+          "cfe-abe1c7abb0a3e22e-0012",
+          "cfe-abe1c7abb0a3e22e-0014",
+          "cfe-abe1c7abb0a3e22e-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 67.75851595524207,
+          "mean_cosine_distance": 0.6481985002224373,
+          "mean_pairwise_angle": 1.1826091996840848,
+          "min_angle_degrees": 13.412288032332464,
+          "min_cosine_distance": 0.027273846352290798,
+          "min_pairwise_angle": 0.23408858639003316
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 32.214285714285715,
+          "mean_normalized_edit_distance": 0.45942915441730925,
+          "mean_teacher_confidence": 0.8945414551666805
+        },
+        "rejected": {
+          "matches_original": 2
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 75.79445650798792,
+          "mean_cosine_distance": 0.7558145367907821,
+          "mean_pairwise_angle": 1.3228628208240327,
+          "min_angle_degrees": 68.07073659860126,
+          "min_cosine_distance": 0.6265383804953639,
+          "min_pairwise_angle": 1.1880584779033976
+        },
+        "selected_ids": [
+          "cfe-abe1c7abb0a3e22e-0000",
+          "cfe-abe1c7abb0a3e22e-0002",
+          "cfe-abe1c7abb0a3e22e-0011"
+        ],
+        "selected_logit_gaps": [
+          3.734375,
+          3.703125,
+          3.7421875
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 16.333333333333332,
+          "mean_normalized_edit_distance": 0.34440559440559443,
+          "mean_teacher_confidence": 0.976487418015798
+        }
+      }
+    ],
+    "per_anchor_quota": 3,
+    "pool_diversity": {
+      "mean_angle_degrees": 87.67370535503309,
+      "mean_cosine_distance": 0.9645936347377807,
+      "mean_pairwise_angle": 1.5301948258687117,
+      "min_angle_degrees": 2.9148468106900514,
+      "min_cosine_distance": 0.0012937862782720355,
+      "min_pairwise_angle": 0.050873674037797245
+    },
+    "pool_sha256": "8c4202eb9627fe451f8dbb1fc408a3e7e1dc9e4f3dfc24035c94a2c0e0a4535c",
+    "pool_statistics": {
+      "mean_edit_distance": 29.333333333333332,
+      "mean_normalized_edit_distance": 0.3851097917071026,
+      "mean_teacher_confidence": 0.8933861892447512
+    },
+    "proof": {
+      "certificate": "adjacent_finite_distance_thresholds",
+      "certified_optimal": true,
+      "lexicographic_ties_certified": true,
+      "lower_bound": 0.5789966016901658,
+      "next_infeasible_threshold": 0.579171574139996,
+      "numeric_scope": "float64 cached representations/logits; integer MILP conflicts",
+      "solver_calls": [
+        {
+          "conflict_count": 3404,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.004380708996905014,
+          "status": 2,
+          "threshold": 0.9719840427166853
+        },
+        {
+          "conflict_count": 1713,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.00252363299659919,
+          "status": 2,
+          "threshold": 0.7517641850781616
+        },
+        {
+          "conflict_count": 867,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "optimality",
+          "seconds": 0.0031066939991433173,
+          "status": 0,
+          "threshold": 0.5278436124363951
+        },
+        {
+          "conflict_count": 1297,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0029902759997639805,
+          "status": 2,
+          "threshold": 0.6577063383142111
+        },
+        {
+          "conflict_count": 1089,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.004036231999634765,
+          "status": 2,
+          "threshold": 0.6059480536085098
+        },
+        {
+          "conflict_count": 985,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "optimality",
+          "seconds": 0.0038633270014543086,
+          "status": 0,
+          "threshold": 0.5674294829773641
+        },
+        {
+          "conflict_count": 1047,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.003472557000350207,
+          "status": 2,
+          "threshold": 0.5889879801490755
+        },
+        {
+          "conflict_count": 1026,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0041750740056158975,
+          "status": 2,
+          "threshold": 0.5814924418280114
+        },
+        {
+          "conflict_count": 1016,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "optimality",
+          "seconds": 0.0040765410085441545,
+          "status": 0,
+          "threshold": 0.5776348740477233
+        },
+        {
+          "conflict_count": 1023,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.003864465994411148,
+          "status": 2,
+          "threshold": 0.5807854355283728
+        },
+        {
+          "conflict_count": 1021,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "optimality",
+          "seconds": 0.0032763890048954636,
+          "status": 2,
+          "threshold": 0.579171574139996
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0007384380005532876,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0020975759980501607,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.002140890996088274,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006199219933478162,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0013867559900972992,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005803660023957491,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005721619963878766,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0014139269915176556,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006387980101862922,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005886729923076928,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0008146110048983246,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006883489986648783,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0014772150025237352,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006837350083515048,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005843350081704557,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0010005410003941506,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006634939927607775,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0009657780028646812,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006146529922261834,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006189870036905631,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000633941002888605,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006881830049678683,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000596140991547145,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006405820022337139,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006080339953768998,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005828790017403662,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005991959915263578,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006305389979388565,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006150150002213195,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0009326029976364225,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0009332750050816685,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006098439916968346,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000721713004168123,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005872280016774312,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006028040079399943,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005992359947413206,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006006040057400241,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000591085001360625,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006076279969420284,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006117140001151711,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0008639290026621893,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006065579946152866,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006005350005580112,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005923809949308634,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005807470006402582,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000592556010815315,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005780549981864169,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006105879874667153,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005841209931531921,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006201310025062412,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006149909895611927,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006175460002850741,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006487219943664968,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006045139889465645,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006053780089132488,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006069190130801871,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0008093890064628795,
+          "status": 0,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006105039938120171,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000613654003245756,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005858389922650531,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005830190057167783,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005906720034545287,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006442599988076836,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000600834988290444,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0006008399941492826,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005875060014659539,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.000611687995842658,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005931040068389848,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005915810033911839,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        },
+        {
+          "conflict_count": 1020,
+          "message": "The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None)",
+          "phase": "lexicographic_tie_break",
+          "seconds": 0.0005889070016564801,
+          "status": 2,
+          "threshold": 0.5789966016901658
+        }
+      ],
+      "time_limit_seconds": 60.0,
+      "upper_bound": 0.5789966016901658
+    },
+    "require_teacher_flip": false,
+    "schema_version": 1,
+    "selected_count": 24,
+    "selected_diversity": {
+      "mean_angle_degrees": 88.31174673115753,
+      "mean_cosine_distance": 0.970694777449802,
+      "mean_pairwise_angle": 1.5413307486460381,
+      "min_angle_degrees": 65.10204756391451,
+      "min_cosine_distance": 0.5789966016901658,
+      "min_pairwise_angle": 1.1362450797802617
+    },
+    "selected_ids": [
+      "cfe-e99a8c4b89cc45e3-0003",
+      "cfe-e99a8c4b89cc45e3-0005",
+      "cfe-e99a8c4b89cc45e3-0012",
+      "cfe-48de78e520e54c40-0001",
+      "cfe-48de78e520e54c40-0003",
+      "cfe-48de78e520e54c40-0006",
+      "cfe-23506b3d4c51cfb5-0001",
+      "cfe-23506b3d4c51cfb5-0009",
+      "cfe-23506b3d4c51cfb5-0013",
+      "cfe-8c3d068f052a6f17-0002",
+      "cfe-8c3d068f052a6f17-0003",
+      "cfe-8c3d068f052a6f17-0011",
+      "cfe-0127f09afd0370ec-0001",
+      "cfe-0127f09afd0370ec-0004",
+      "cfe-0127f09afd0370ec-0014",
+      "cfe-6d4ff058c9bed545-0007",
+      "cfe-6d4ff058c9bed545-0008",
+      "cfe-6d4ff058c9bed545-0010",
+      "cfe-17efaf6f29a3016b-0000",
+      "cfe-17efaf6f29a3016b-0003",
+      "cfe-17efaf6f29a3016b-0009",
+      "cfe-abe1c7abb0a3e22e-0000",
+      "cfe-abe1c7abb0a3e22e-0002",
+      "cfe-abe1c7abb0a3e22e-0011"
+    ],
+    "selected_statistics": {
+      "mean_edit_distance": 26.833333333333332,
+      "mean_normalized_edit_distance": 0.3560020755657496,
+      "mean_teacher_confidence": 0.9115321238835653
+    },
+    "selection_seconds": 0.1457075310026994,
+    "solver_seconds": 0.09018681796442252,
+    "tie_break": "lexicographic selected indices in anchor order then candidate ID order"
+  },
+  "signature": "3b3d32190aada87f3ca669c227d5667dde22de7a94946a4ce395791d26b7f073",
+  "source_loss": "text-classification/ted_no_trainer.py:897-935",
+  "total_count": 32,
+  "training_ids": [
+    "amazon:train:445247",
+    "amazon:train:656858",
+    "amazon:train:1422180",
+    "amazon:train:1166745",
+    "amazon:train:136635",
+    "amazon:train:1022697",
+    "amazon:train:2732486",
+    "amazon:train:3004218",
+    "cfe-e99a8c4b89cc45e3-0003",
+    "cfe-e99a8c4b89cc45e3-0005",
+    "cfe-e99a8c4b89cc45e3-0012",
+    "cfe-48de78e520e54c40-0001",
+    "cfe-48de78e520e54c40-0003",
+    "cfe-48de78e520e54c40-0006",
+    "cfe-23506b3d4c51cfb5-0001",
+    "cfe-23506b3d4c51cfb5-0009",
+    "cfe-23506b3d4c51cfb5-0013",
+    "cfe-8c3d068f052a6f17-0002",
+    "cfe-8c3d068f052a6f17-0003",
+    "cfe-8c3d068f052a6f17-0011",
+    "cfe-0127f09afd0370ec-0001",
+    "cfe-0127f09afd0370ec-0004",
+    "cfe-0127f09afd0370ec-0014",
+    "cfe-6d4ff058c9bed545-0007",
+    "cfe-6d4ff058c9bed545-0008",
+    "cfe-6d4ff058c9bed545-0010",
+    "cfe-17efaf6f29a3016b-0000",
+    "cfe-17efaf6f29a3016b-0003",
+    "cfe-17efaf6f29a3016b-0009",
+    "cfe-abe1c7abb0a3e22e-0000",
+    "cfe-abe1c7abb0a3e22e-0002",
+    "cfe-abe1c7abb0a3e22e-0011"
+  ]
+}

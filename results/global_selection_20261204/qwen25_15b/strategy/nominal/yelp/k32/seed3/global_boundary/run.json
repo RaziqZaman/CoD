@@ -1,0 +1,915 @@
+{
+  "attempts_per_anchor": {
+    "yelp:train:118737": 16,
+    "yelp:train:299778": 16,
+    "yelp:train:301766": 16,
+    "yelp:train:539975": 16,
+    "yelp:train:564709": 16,
+    "yelp:train:634806": 16,
+    "yelp:train:64247": 16,
+    "yelp:train:96214": 16
+  },
+  "budget": 32,
+  "condition": "global_boundary",
+  "config": {
+    "adam_betas": [
+      0.9,
+      0.98
+    ],
+    "adam_epsilon": 1e-06,
+    "artifacts_dir": "artifacts/global_selection_20261204/qwen25_15b/strategy",
+    "budgets": [
+      32
+    ],
+    "checkpoint_steps": 20,
+    "conditions": [
+      "kd",
+      "cod",
+      "random_8",
+      "diverse_8"
+    ],
+    "dataset_revisions": {
+      "amazon": "9d9c45c18f8c3cf1b23a3c27917b60cbf28f3289",
+      "cola": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+      "imdb": "e6281661ce1c48d982bc483cf8a173c1bbeb5d31",
+      "sentiment140": "ebf994e10438af50cfb24263710d465e83684cd2",
+      "sst2": "bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c",
+      "yelp": "c1f9ee939b7d05667af864ee1cb066393154bf85"
+    },
+    "dataset_settings": {
+      "amazon": {
+        "dev_size": 100,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "Amazon review sentiment classification"
+      },
+      "cola": {
+        "dev_size": 1000,
+        "label_names": [
+          "unacceptable",
+          "acceptable"
+        ],
+        "task_description": "grammatical acceptability classification"
+      },
+      "imdb": {
+        "dev_size": 100,
+        "generation_max_new_tokens": 768,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "movie-review sentiment classification"
+      },
+      "sentiment140": {
+        "dev_size": 1600,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "tweet sentiment classification",
+        "teacher_train_batch_size": 32
+      },
+      "sst2": {
+        "dev_size": 1000,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "sentence sentiment classification"
+      },
+      "yelp": {
+        "dev_size": 1000,
+        "label_names": [
+          "negative",
+          "positive"
+        ],
+        "task_description": "Yelp review sentiment classification",
+        "teacher_train_batch_size": 64
+      }
+    },
+    "datasets": [
+      "amazon",
+      "cola",
+      "imdb",
+      "sst2",
+      "yelp",
+      "sentiment140"
+    ],
+    "dev_sampling": "proportional",
+    "dev_size": 1000,
+    "epochs": 10,
+    "eval_batch_size": 32,
+    "experiment": "generator_robustness_qwen25_15b_budget32_v1",
+    "generation_batch_size": 4,
+    "generation_candidates": 16,
+    "generation_max_new_tokens": 128,
+    "generation_max_rounds": 5,
+    "generation_seed": 481,
+    "generator_model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "generator_precision": "4bit",
+    "generator_revision": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "gradient_accumulation": 1,
+    "kl_alpha": 20.0,
+    "label_names": [
+      "negative",
+      "positive"
+    ],
+    "learning_rate": 5e-05,
+    "max_grad_norm": 1.0,
+    "max_length": 256,
+    "prompt_version": "diverse-cod-multiclass-rewrite-v2",
+    "require_teacher_flip": false,
+    "results_dir": "results/global_selection_20261204/qwen25_15b/strategy",
+    "save_student": false,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "split_seed": 1729,
+    "student_model": "microsoft/deberta-v3-small",
+    "student_revision": "a36c739020e01763fe789b4b85e2df55d6180012",
+    "task_description": "Yelp review sentiment classification",
+    "teacher_base_model": "microsoft/deberta-v3-base",
+    "teacher_base_revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+    "teacher_batch_size": 16,
+    "teacher_cache_dir": "artifacts/global_selection_20261204/qwen25_15b/teacher_cache/yelp",
+    "teacher_epochs": 8,
+    "teacher_gradient_accumulation": 1,
+    "teacher_max_train_samples": 5000,
+    "teacher_models": {
+      "amazon": "artifacts/paper_reproduction/teachers_released_5k/amazon",
+      "cola": "artifacts/paper_reproduction/teachers_released_5k/cola",
+      "imdb": "artifacts/paper_reproduction/teachers_released_5k/imdb",
+      "sentiment140": "artifacts/paper_reproduction/teachers_released_5k/sentiment140",
+      "sst2": "cliang1453/deberta-v3-base-sst2",
+      "yelp": "artifacts/paper_reproduction/teachers_released_5k/yelp"
+    },
+    "teacher_revisions": {
+      "sst2": "a579fa751a590468d91d02ce4a6bc4618f17681e"
+    },
+    "teacher_train_batch_size": 64,
+    "temperature": 2.0,
+    "train_batch_size": 8,
+    "weight_decay": 0.0
+  },
+  "dataset": "yelp",
+  "generator": "qwen25_15b",
+  "optimizer_steps": 40,
+  "policy": "nominal",
+  "pool_sha256": "9c3adee97dbbd6814b1706073a40e67565cb91a9cbbd64bc78794b3fab76f41a",
+  "pool_signature": "705233ba0cc16a5d57f8b61e1661ebc124785f682be076e0eb74c94e153b3107",
+  "prompt": "strategy",
+  "real_count": 8,
+  "seed": 3,
+  "selection": {
+    "certified_optimal": true,
+    "eligible_count": 127,
+    "eligible_ids": [
+      "cfe-4b97b3bb255faebe-0000",
+      "cfe-4b97b3bb255faebe-0001",
+      "cfe-4b97b3bb255faebe-0002",
+      "cfe-4b97b3bb255faebe-0003",
+      "cfe-4b97b3bb255faebe-0004",
+      "cfe-4b97b3bb255faebe-0005",
+      "cfe-4b97b3bb255faebe-0006",
+      "cfe-4b97b3bb255faebe-0007",
+      "cfe-4b97b3bb255faebe-0008",
+      "cfe-4b97b3bb255faebe-0009",
+      "cfe-4b97b3bb255faebe-0010",
+      "cfe-4b97b3bb255faebe-0011",
+      "cfe-4b97b3bb255faebe-0012",
+      "cfe-4b97b3bb255faebe-0013",
+      "cfe-4b97b3bb255faebe-0014",
+      "cfe-4b97b3bb255faebe-0015",
+      "cfe-955a24565c86a3bd-0000",
+      "cfe-955a24565c86a3bd-0001",
+      "cfe-955a24565c86a3bd-0002",
+      "cfe-955a24565c86a3bd-0003",
+      "cfe-955a24565c86a3bd-0004",
+      "cfe-955a24565c86a3bd-0005",
+      "cfe-955a24565c86a3bd-0006",
+      "cfe-955a24565c86a3bd-0007",
+      "cfe-955a24565c86a3bd-0008",
+      "cfe-955a24565c86a3bd-0009",
+      "cfe-955a24565c86a3bd-0010",
+      "cfe-955a24565c86a3bd-0011",
+      "cfe-955a24565c86a3bd-0012",
+      "cfe-955a24565c86a3bd-0013",
+      "cfe-955a24565c86a3bd-0014",
+      "cfe-955a24565c86a3bd-0015",
+      "cfe-04001cdeb1a99e75-0000",
+      "cfe-04001cdeb1a99e75-0001",
+      "cfe-04001cdeb1a99e75-0002",
+      "cfe-04001cdeb1a99e75-0003",
+      "cfe-04001cdeb1a99e75-0004",
+      "cfe-04001cdeb1a99e75-0005",
+      "cfe-04001cdeb1a99e75-0006",
+      "cfe-04001cdeb1a99e75-0007",
+      "cfe-04001cdeb1a99e75-0008",
+      "cfe-04001cdeb1a99e75-0009",
+      "cfe-04001cdeb1a99e75-0010",
+      "cfe-04001cdeb1a99e75-0011",
+      "cfe-04001cdeb1a99e75-0013",
+      "cfe-04001cdeb1a99e75-0014",
+      "cfe-04001cdeb1a99e75-0015",
+      "cfe-dfd6b99ab0363d8b-0000",
+      "cfe-dfd6b99ab0363d8b-0001",
+      "cfe-dfd6b99ab0363d8b-0002",
+      "cfe-dfd6b99ab0363d8b-0003",
+      "cfe-dfd6b99ab0363d8b-0004",
+      "cfe-dfd6b99ab0363d8b-0005",
+      "cfe-dfd6b99ab0363d8b-0006",
+      "cfe-dfd6b99ab0363d8b-0007",
+      "cfe-dfd6b99ab0363d8b-0008",
+      "cfe-dfd6b99ab0363d8b-0009",
+      "cfe-dfd6b99ab0363d8b-0010",
+      "cfe-dfd6b99ab0363d8b-0011",
+      "cfe-dfd6b99ab0363d8b-0012",
+      "cfe-dfd6b99ab0363d8b-0013",
+      "cfe-dfd6b99ab0363d8b-0014",
+      "cfe-dfd6b99ab0363d8b-0015",
+      "cfe-2aa05a91918ef16f-0000",
+      "cfe-2aa05a91918ef16f-0001",
+      "cfe-2aa05a91918ef16f-0002",
+      "cfe-2aa05a91918ef16f-0003",
+      "cfe-2aa05a91918ef16f-0004",
+      "cfe-2aa05a91918ef16f-0005",
+      "cfe-2aa05a91918ef16f-0006",
+      "cfe-2aa05a91918ef16f-0007",
+      "cfe-2aa05a91918ef16f-0008",
+      "cfe-2aa05a91918ef16f-0009",
+      "cfe-2aa05a91918ef16f-0010",
+      "cfe-2aa05a91918ef16f-0011",
+      "cfe-2aa05a91918ef16f-0012",
+      "cfe-2aa05a91918ef16f-0013",
+      "cfe-2aa05a91918ef16f-0014",
+      "cfe-2aa05a91918ef16f-0015",
+      "cfe-6b74a751f86e1545-0000",
+      "cfe-6b74a751f86e1545-0001",
+      "cfe-6b74a751f86e1545-0002",
+      "cfe-6b74a751f86e1545-0003",
+      "cfe-6b74a751f86e1545-0004",
+      "cfe-6b74a751f86e1545-0005",
+      "cfe-6b74a751f86e1545-0006",
+      "cfe-6b74a751f86e1545-0007",
+      "cfe-6b74a751f86e1545-0008",
+      "cfe-6b74a751f86e1545-0009",
+      "cfe-6b74a751f86e1545-0010",
+      "cfe-6b74a751f86e1545-0011",
+      "cfe-6b74a751f86e1545-0012",
+      "cfe-6b74a751f86e1545-0013",
+      "cfe-6b74a751f86e1545-0014",
+      "cfe-6b74a751f86e1545-0015",
+      "cfe-1d0c0c0c93eeb10c-0000",
+      "cfe-1d0c0c0c93eeb10c-0001",
+      "cfe-1d0c0c0c93eeb10c-0002",
+      "cfe-1d0c0c0c93eeb10c-0003",
+      "cfe-1d0c0c0c93eeb10c-0004",
+      "cfe-1d0c0c0c93eeb10c-0005",
+      "cfe-1d0c0c0c93eeb10c-0006",
+      "cfe-1d0c0c0c93eeb10c-0007",
+      "cfe-1d0c0c0c93eeb10c-0008",
+      "cfe-1d0c0c0c93eeb10c-0009",
+      "cfe-1d0c0c0c93eeb10c-0010",
+      "cfe-1d0c0c0c93eeb10c-0011",
+      "cfe-1d0c0c0c93eeb10c-0012",
+      "cfe-1d0c0c0c93eeb10c-0013",
+      "cfe-1d0c0c0c93eeb10c-0014",
+      "cfe-1d0c0c0c93eeb10c-0015",
+      "cfe-928b1415eae12d6c-0000",
+      "cfe-928b1415eae12d6c-0001",
+      "cfe-928b1415eae12d6c-0002",
+      "cfe-928b1415eae12d6c-0003",
+      "cfe-928b1415eae12d6c-0004",
+      "cfe-928b1415eae12d6c-0005",
+      "cfe-928b1415eae12d6c-0006",
+      "cfe-928b1415eae12d6c-0007",
+      "cfe-928b1415eae12d6c-0008",
+      "cfe-928b1415eae12d6c-0009",
+      "cfe-928b1415eae12d6c-0010",
+      "cfe-928b1415eae12d6c-0011",
+      "cfe-928b1415eae12d6c-0012",
+      "cfe-928b1415eae12d6c-0013",
+      "cfe-928b1415eae12d6c-0014",
+      "cfe-928b1415eae12d6c-0015"
+    ],
+    "mean_angle_degrees": 88.7156099642138,
+    "mean_cosine_distance": 0.9932196728981145,
+    "mean_edit_distance": 117.91666666666667,
+    "mean_normalized_edit_distance": 0.6466785413568913,
+    "mean_pairwise_angle": 1.5483794917906195,
+    "mean_pool_logit_gap": 7.1309208907480315,
+    "mean_selected_logit_gap": 6.192789713541667,
+    "mean_teacher_confidence": 0.979920690258344,
+    "method": "global_boundary",
+    "min_angle_degrees": 9.31597877826022,
+    "min_cosine_distance": 0.0131893904130016,
+    "min_pairwise_angle": 0.1625945027265596,
+    "objective_name": "minimize_sum_teacher_top_two_logit_gaps",
+    "objective_value": 148.626953125,
+    "original_count": 8,
+    "per_anchor": [
+      {
+        "anchor_id": "yelp:train:299778",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-4b97b3bb255faebe-0000",
+          "cfe-4b97b3bb255faebe-0001",
+          "cfe-4b97b3bb255faebe-0002",
+          "cfe-4b97b3bb255faebe-0003",
+          "cfe-4b97b3bb255faebe-0004",
+          "cfe-4b97b3bb255faebe-0005",
+          "cfe-4b97b3bb255faebe-0006",
+          "cfe-4b97b3bb255faebe-0007",
+          "cfe-4b97b3bb255faebe-0008",
+          "cfe-4b97b3bb255faebe-0009",
+          "cfe-4b97b3bb255faebe-0010",
+          "cfe-4b97b3bb255faebe-0011",
+          "cfe-4b97b3bb255faebe-0012",
+          "cfe-4b97b3bb255faebe-0013",
+          "cfe-4b97b3bb255faebe-0014",
+          "cfe-4b97b3bb255faebe-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 11.882923284256135,
+          "mean_cosine_distance": 0.0234950145537102,
+          "mean_pairwise_angle": 0.20739613607216761,
+          "min_angle_degrees": 5.035958794945815,
+          "min_cosine_distance": 0.0038601969846879802,
+          "min_pairwise_angle": 0.08789406196657044
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 107.8125,
+          "mean_normalized_edit_distance": 0.5728835082033326,
+          "mean_teacher_confidence": 0.9994893632829189
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 17.36599809324988,
+          "mean_cosine_distance": 0.0485036689771744,
+          "mean_pairwise_angle": 0.30309384462226757,
+          "min_angle_degrees": 11.430925097315658,
+          "min_cosine_distance": 0.019835652677212767,
+          "min_pairwise_angle": 0.19950727949701144
+        },
+        "selected_ids": [
+          "cfe-4b97b3bb255faebe-0009",
+          "cfe-4b97b3bb255faebe-0013",
+          "cfe-4b97b3bb255faebe-0014"
+        ],
+        "selected_logit_gaps": [
+          7.5,
+          7.453125,
+          7.53125
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 108.66666666666667,
+          "mean_normalized_edit_distance": 0.6027640905338041,
+          "mean_teacher_confidence": 0.999444047609965
+        }
+      },
+      {
+        "anchor_id": "yelp:train:539975",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-955a24565c86a3bd-0000",
+          "cfe-955a24565c86a3bd-0001",
+          "cfe-955a24565c86a3bd-0002",
+          "cfe-955a24565c86a3bd-0003",
+          "cfe-955a24565c86a3bd-0004",
+          "cfe-955a24565c86a3bd-0005",
+          "cfe-955a24565c86a3bd-0006",
+          "cfe-955a24565c86a3bd-0007",
+          "cfe-955a24565c86a3bd-0008",
+          "cfe-955a24565c86a3bd-0009",
+          "cfe-955a24565c86a3bd-0010",
+          "cfe-955a24565c86a3bd-0011",
+          "cfe-955a24565c86a3bd-0012",
+          "cfe-955a24565c86a3bd-0013",
+          "cfe-955a24565c86a3bd-0014",
+          "cfe-955a24565c86a3bd-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 7.69684121330942,
+          "mean_cosine_distance": 0.016165068108818424,
+          "mean_pairwise_angle": 0.13433522117544458,
+          "min_angle_degrees": 0.6739692732564562,
+          "min_cosine_distance": 6.918308533454542e-05,
+          "min_pairwise_angle": 0.011762982875598526
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 72.875,
+          "mean_normalized_edit_distance": 0.40456551326731116,
+          "mean_teacher_confidence": 0.9991585798561573
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 19.956461616355007,
+          "mean_cosine_distance": 0.06328933009436118,
+          "mean_pairwise_angle": 0.3483059622532643,
+          "min_angle_degrees": 13.599271012677974,
+          "min_cosine_distance": 0.028036007733178048,
+          "min_pairwise_angle": 0.23735205504225418
+        },
+        "selected_ids": [
+          "cfe-955a24565c86a3bd-0004",
+          "cfe-955a24565c86a3bd-0005",
+          "cfe-955a24565c86a3bd-0010"
+        ],
+        "selected_logit_gaps": [
+          7.140625,
+          5.921875,
+          7.15625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 116.0,
+          "mean_normalized_edit_distance": 0.7116564417177914,
+          "mean_teacher_confidence": 0.9985853234926859
+        }
+      },
+      {
+        "anchor_id": "yelp:train:118737",
+        "candidate_count": 16,
+        "eligible_count": 15,
+        "eligible_ids": [
+          "cfe-04001cdeb1a99e75-0000",
+          "cfe-04001cdeb1a99e75-0001",
+          "cfe-04001cdeb1a99e75-0002",
+          "cfe-04001cdeb1a99e75-0003",
+          "cfe-04001cdeb1a99e75-0004",
+          "cfe-04001cdeb1a99e75-0005",
+          "cfe-04001cdeb1a99e75-0006",
+          "cfe-04001cdeb1a99e75-0007",
+          "cfe-04001cdeb1a99e75-0008",
+          "cfe-04001cdeb1a99e75-0009",
+          "cfe-04001cdeb1a99e75-0010",
+          "cfe-04001cdeb1a99e75-0011",
+          "cfe-04001cdeb1a99e75-0013",
+          "cfe-04001cdeb1a99e75-0014",
+          "cfe-04001cdeb1a99e75-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 20.17979593463525,
+          "mean_cosine_distance": 0.08582710278205855,
+          "mean_pairwise_angle": 0.35220388143995157,
+          "min_angle_degrees": 6.520919608768573,
+          "min_cosine_distance": 0.006469542859290467,
+          "min_pairwise_angle": 0.11381151743087209
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 102.46666666666667,
+          "mean_normalized_edit_distance": 0.6805913529045744,
+          "mean_teacher_confidence": 0.9874712427457174
+        },
+        "rejected": {
+          "validation_failure": 1
+        },
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 38.52584985284921,
+          "mean_cosine_distance": 0.22349396107181407,
+          "mean_pairwise_angle": 0.6724029270611918,
+          "min_angle_degrees": 30.442738535436757,
+          "min_cosine_distance": 0.137864035547834,
+          "min_pairwise_angle": 0.5313260207671279
+        },
+        "selected_ids": [
+          "cfe-04001cdeb1a99e75-0000",
+          "cfe-04001cdeb1a99e75-0002",
+          "cfe-04001cdeb1a99e75-0007"
+        ],
+        "selected_logit_gaps": [
+          1.53515625,
+          6.234375,
+          6.609375
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 92.0,
+          "mean_normalized_edit_distance": 0.7419354838709676,
+          "mean_teacher_confidence": 0.9398188392321268
+        }
+      },
+      {
+        "anchor_id": "yelp:train:301766",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-dfd6b99ab0363d8b-0000",
+          "cfe-dfd6b99ab0363d8b-0001",
+          "cfe-dfd6b99ab0363d8b-0002",
+          "cfe-dfd6b99ab0363d8b-0003",
+          "cfe-dfd6b99ab0363d8b-0004",
+          "cfe-dfd6b99ab0363d8b-0005",
+          "cfe-dfd6b99ab0363d8b-0006",
+          "cfe-dfd6b99ab0363d8b-0007",
+          "cfe-dfd6b99ab0363d8b-0008",
+          "cfe-dfd6b99ab0363d8b-0009",
+          "cfe-dfd6b99ab0363d8b-0010",
+          "cfe-dfd6b99ab0363d8b-0011",
+          "cfe-dfd6b99ab0363d8b-0012",
+          "cfe-dfd6b99ab0363d8b-0013",
+          "cfe-dfd6b99ab0363d8b-0014",
+          "cfe-dfd6b99ab0363d8b-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 18.978304271696118,
+          "mean_cosine_distance": 0.1189257313197286,
+          "mean_pairwise_angle": 0.33123389598640174,
+          "min_angle_degrees": 3.4295326988030146,
+          "min_cosine_distance": 0.0017908737268108599,
+          "min_pairwise_angle": 0.059856637398919596
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 103.8125,
+          "mean_normalized_edit_distance": 0.647276522766298,
+          "mean_teacher_confidence": 0.99889225512743
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 21.22788271058941,
+          "mean_cosine_distance": 0.07079941631311626,
+          "mean_pairwise_angle": 0.37049644652696373,
+          "min_angle_degrees": 17.46611005779817,
+          "min_cosine_distance": 0.046105351300125275,
+          "min_pairwise_angle": 0.30484112802427515
+        },
+        "selected_ids": [
+          "cfe-dfd6b99ab0363d8b-0001",
+          "cfe-dfd6b99ab0363d8b-0004",
+          "cfe-dfd6b99ab0363d8b-0011"
+        ],
+        "selected_logit_gaps": [
+          5.25,
+          6.9375,
+          6.640625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 116.0,
+          "mean_normalized_edit_distance": 0.7682119205298014,
+          "mean_teacher_confidence": 0.9975019097328186
+        }
+      },
+      {
+        "anchor_id": "yelp:train:96214",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-2aa05a91918ef16f-0000",
+          "cfe-2aa05a91918ef16f-0001",
+          "cfe-2aa05a91918ef16f-0002",
+          "cfe-2aa05a91918ef16f-0003",
+          "cfe-2aa05a91918ef16f-0004",
+          "cfe-2aa05a91918ef16f-0005",
+          "cfe-2aa05a91918ef16f-0006",
+          "cfe-2aa05a91918ef16f-0007",
+          "cfe-2aa05a91918ef16f-0008",
+          "cfe-2aa05a91918ef16f-0009",
+          "cfe-2aa05a91918ef16f-0010",
+          "cfe-2aa05a91918ef16f-0011",
+          "cfe-2aa05a91918ef16f-0012",
+          "cfe-2aa05a91918ef16f-0013",
+          "cfe-2aa05a91918ef16f-0014",
+          "cfe-2aa05a91918ef16f-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 41.19629240717718,
+          "mean_cosine_distance": 0.31011060309144456,
+          "mean_pairwise_angle": 0.7190109421195822,
+          "min_angle_degrees": 7.805221334345287,
+          "min_cosine_distance": 0.009264531331368842,
+          "min_pairwise_angle": 0.13622681113123042
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 175.125,
+          "mean_normalized_edit_distance": 0.6462144057929982,
+          "mean_teacher_confidence": 0.9830785393714905
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 35.80432657215041,
+          "mean_cosine_distance": 0.1930880356317866,
+          "mean_pairwise_angle": 0.6249033851433197,
+          "min_angle_degrees": 29.337585378982403,
+          "min_cosine_distance": 0.1282519444959025,
+          "min_pairwise_angle": 0.5120374594481913
+        },
+        "selected_ids": [
+          "cfe-2aa05a91918ef16f-0001",
+          "cfe-2aa05a91918ef16f-0008",
+          "cfe-2aa05a91918ef16f-0010"
+        ],
+        "selected_logit_gaps": [
+          1.052734375,
+          6.1875,
+          6.53125
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 168.0,
+          "mean_normalized_edit_distance": 0.6734890968791638,
+          "mean_teacher_confidence": 0.9125979542732239
+        }
+      },
+      {
+        "anchor_id": "yelp:train:564709",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-6b74a751f86e1545-0000",
+          "cfe-6b74a751f86e1545-0001",
+          "cfe-6b74a751f86e1545-0002",
+          "cfe-6b74a751f86e1545-0003",
+          "cfe-6b74a751f86e1545-0004",
+          "cfe-6b74a751f86e1545-0005",
+          "cfe-6b74a751f86e1545-0006",
+          "cfe-6b74a751f86e1545-0007",
+          "cfe-6b74a751f86e1545-0008",
+          "cfe-6b74a751f86e1545-0009",
+          "cfe-6b74a751f86e1545-0010",
+          "cfe-6b74a751f86e1545-0011",
+          "cfe-6b74a751f86e1545-0012",
+          "cfe-6b74a751f86e1545-0013",
+          "cfe-6b74a751f86e1545-0014",
+          "cfe-6b74a751f86e1545-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 12.003972738879108,
+          "mean_cosine_distance": 0.06124551228964611,
+          "mean_pairwise_angle": 0.20950884761308197,
+          "min_angle_degrees": 2.2465427738807535,
+          "min_cosine_distance": 0.0007685966418822243,
+          "min_pairwise_angle": 0.03920956819110562
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 124.875,
+          "mean_normalized_edit_distance": 0.5640610700944028,
+          "mean_teacher_confidence": 0.9992116056382656
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 39.278006046558886,
+          "mean_cosine_distance": 0.2680172673394328,
+          "mean_pairwise_angle": 0.6855305291306938,
+          "min_angle_degrees": 13.487569014248283,
+          "min_cosine_distance": 0.027579453801782283,
+          "min_pairwise_angle": 0.2354024873885985
+        },
+        "selected_ids": [
+          "cfe-6b74a751f86e1545-0006",
+          "cfe-6b74a751f86e1545-0008",
+          "cfe-6b74a751f86e1545-0010"
+        ],
+        "selected_logit_gaps": [
+          7.1875,
+          6.953125,
+          6.390625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 178.33333333333334,
+          "mean_normalized_edit_distance": 0.6411194376474191,
+          "mean_teacher_confidence": 0.9988718032836914
+        }
+      },
+      {
+        "anchor_id": "yelp:train:634806",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-1d0c0c0c93eeb10c-0000",
+          "cfe-1d0c0c0c93eeb10c-0001",
+          "cfe-1d0c0c0c93eeb10c-0002",
+          "cfe-1d0c0c0c93eeb10c-0003",
+          "cfe-1d0c0c0c93eeb10c-0004",
+          "cfe-1d0c0c0c93eeb10c-0005",
+          "cfe-1d0c0c0c93eeb10c-0006",
+          "cfe-1d0c0c0c93eeb10c-0007",
+          "cfe-1d0c0c0c93eeb10c-0008",
+          "cfe-1d0c0c0c93eeb10c-0009",
+          "cfe-1d0c0c0c93eeb10c-0010",
+          "cfe-1d0c0c0c93eeb10c-0011",
+          "cfe-1d0c0c0c93eeb10c-0012",
+          "cfe-1d0c0c0c93eeb10c-0013",
+          "cfe-1d0c0c0c93eeb10c-0014",
+          "cfe-1d0c0c0c93eeb10c-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 12.923220861325042,
+          "mean_cosine_distance": 0.028985002163018393,
+          "mean_pairwise_angle": 0.22555275399253952,
+          "min_angle_degrees": 4.7243929857793825,
+          "min_cosine_distance": 0.0033975878324775666,
+          "min_pairwise_angle": 0.08245621275997586
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 155.875,
+          "mean_normalized_edit_distance": 0.625462187869293,
+          "mean_teacher_confidence": 0.9993669167160988
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 10.855106781714795,
+          "mean_cosine_distance": 0.01838598836601313,
+          "mean_pairwise_angle": 0.18945735399648855,
+          "min_angle_degrees": 9.31597877826022,
+          "min_cosine_distance": 0.0131893904130016,
+          "min_pairwise_angle": 0.1625945027265596
+        },
+        "selected_ids": [
+          "cfe-1d0c0c0c93eeb10c-0008",
+          "cfe-1d0c0c0c93eeb10c-0011",
+          "cfe-1d0c0c0c93eeb10c-0012"
+        ],
+        "selected_logit_gaps": [
+          6.90625,
+          7.234375,
+          6.515625
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 61.666666666666664,
+          "mean_normalized_edit_distance": 0.29029050701917775,
+          "mean_teacher_confidence": 0.9989336133003235
+        }
+      },
+      {
+        "anchor_id": "yelp:train:64247",
+        "candidate_count": 16,
+        "eligible_count": 16,
+        "eligible_ids": [
+          "cfe-928b1415eae12d6c-0000",
+          "cfe-928b1415eae12d6c-0001",
+          "cfe-928b1415eae12d6c-0002",
+          "cfe-928b1415eae12d6c-0003",
+          "cfe-928b1415eae12d6c-0004",
+          "cfe-928b1415eae12d6c-0005",
+          "cfe-928b1415eae12d6c-0006",
+          "cfe-928b1415eae12d6c-0007",
+          "cfe-928b1415eae12d6c-0008",
+          "cfe-928b1415eae12d6c-0009",
+          "cfe-928b1415eae12d6c-0010",
+          "cfe-928b1415eae12d6c-0011",
+          "cfe-928b1415eae12d6c-0012",
+          "cfe-928b1415eae12d6c-0013",
+          "cfe-928b1415eae12d6c-0014",
+          "cfe-928b1415eae12d6c-0015"
+        ],
+        "pool_diversity": {
+          "mean_angle_degrees": 12.137641364658334,
+          "mean_cosine_distance": 0.039377136295008955,
+          "mean_pairwise_angle": 0.21184180523954563,
+          "min_angle_degrees": 2.3061845881532292,
+          "min_cosine_distance": 0.0008099425894482204,
+          "min_pairwise_angle": 0.04025051422202326
+        },
+        "pool_statistics": {
+          "mean_edit_distance": 91.0,
+          "mean_normalized_edit_distance": 0.6333333702434103,
+          "mean_teacher_confidence": 0.9982232786715031
+        },
+        "rejected": {},
+        "requested": 3,
+        "selected_diversity": {
+          "mean_angle_degrees": 28.13265599656528,
+          "mean_cosine_distance": 0.13265188651996962,
+          "mean_pairwise_angle": 0.49100747447099075,
+          "min_angle_degrees": 13.573345418793696,
+          "min_cosine_distance": 0.02792971409143541,
+          "min_pairwise_angle": 0.23689956806843862
+        },
+        "selected_ids": [
+          "cfe-928b1415eae12d6c-0002",
+          "cfe-928b1415eae12d6c-0006",
+          "cfe-928b1415eae12d6c-0011"
+        ],
+        "selected_logit_gaps": [
+          4.0546875,
+          6.921875,
+          6.78125
+        ],
+        "selected_statistics": {
+          "mean_edit_distance": 102.66666666666667,
+          "mean_normalized_edit_distance": 0.7439613526570049,
+          "mean_teacher_confidence": 0.9936120311419169
+        }
+      }
+    ],
+    "per_anchor_quota": 3,
+    "pool_diversity": {
+      "mean_angle_degrees": 88.44194731554803,
+      "mean_cosine_distance": 0.9931662269585855,
+      "mean_pairwise_angle": 1.5436031775316732,
+      "min_angle_degrees": 0.6739692732564562,
+      "min_cosine_distance": 6.918308533454542e-05,
+      "min_pairwise_angle": 0.011762982875598526
+    },
+    "pool_sha256": "ca64110c245640e462e57c12c4b73d3b643e2eccc3c974aa43bf791ae52fbfdb",
+    "pool_statistics": {
+      "mean_edit_distance": 116.84251968503936,
+      "mean_normalized_edit_distance": 0.5961387050815855,
+      "mean_teacher_confidence": 0.9956755689748629
+    },
+    "proof": {
+      "certificate": "additive_objective_separable_under_per_anchor_quotas",
+      "certified_optimal": true,
+      "lexicographic_ties_certified": true,
+      "lower_bound": 148.626953125,
+      "numeric_scope": "float64 cached representations/logits; integer MILP conflicts",
+      "solver_calls": [],
+      "time_limit_seconds": 60.0,
+      "upper_bound": 148.626953125
+    },
+    "require_teacher_flip": false,
+    "schema_version": 1,
+    "selected_count": 24,
+    "selected_diversity": {
+      "mean_angle_degrees": 88.7156099642138,
+      "mean_cosine_distance": 0.9932196728981145,
+      "mean_pairwise_angle": 1.5483794917906195,
+      "min_angle_degrees": 9.31597877826022,
+      "min_cosine_distance": 0.0131893904130016,
+      "min_pairwise_angle": 0.1625945027265596
+    },
+    "selected_ids": [
+      "cfe-4b97b3bb255faebe-0009",
+      "cfe-4b97b3bb255faebe-0013",
+      "cfe-4b97b3bb255faebe-0014",
+      "cfe-955a24565c86a3bd-0004",
+      "cfe-955a24565c86a3bd-0005",
+      "cfe-955a24565c86a3bd-0010",
+      "cfe-04001cdeb1a99e75-0000",
+      "cfe-04001cdeb1a99e75-0002",
+      "cfe-04001cdeb1a99e75-0007",
+      "cfe-dfd6b99ab0363d8b-0001",
+      "cfe-dfd6b99ab0363d8b-0004",
+      "cfe-dfd6b99ab0363d8b-0011",
+      "cfe-2aa05a91918ef16f-0001",
+      "cfe-2aa05a91918ef16f-0008",
+      "cfe-2aa05a91918ef16f-0010",
+      "cfe-6b74a751f86e1545-0006",
+      "cfe-6b74a751f86e1545-0008",
+      "cfe-6b74a751f86e1545-0010",
+      "cfe-1d0c0c0c93eeb10c-0008",
+      "cfe-1d0c0c0c93eeb10c-0011",
+      "cfe-1d0c0c0c93eeb10c-0012",
+      "cfe-928b1415eae12d6c-0002",
+      "cfe-928b1415eae12d6c-0006",
+      "cfe-928b1415eae12d6c-0011"
+    ],
+    "selected_statistics": {
+      "mean_edit_distance": 117.91666666666667,
+      "mean_normalized_edit_distance": 0.6466785413568913,
+      "mean_teacher_confidence": 0.979920690258344
+    },
+    "selection_seconds": 0.034686297993175685,
+    "solver_seconds": 0.0,
+    "tie_break": "lexicographic selected indices in anchor order then candidate ID order"
+  },
+  "signature": "7b8dfab8487434b53f0c801c68756b9332a4bcce65c69d611e7ee55a0753a00e",
+  "source_loss": "text-classification/ted_no_trainer.py:897-935",
+  "total_count": 32,
+  "training_ids": [
+    "yelp:train:299778",
+    "yelp:train:539975",
+    "yelp:train:118737",
+    "yelp:train:301766",
+    "yelp:train:96214",
+    "yelp:train:564709",
+    "yelp:train:634806",
+    "yelp:train:64247",
+    "cfe-4b97b3bb255faebe-0009",
+    "cfe-4b97b3bb255faebe-0013",
+    "cfe-4b97b3bb255faebe-0014",
+    "cfe-955a24565c86a3bd-0004",
+    "cfe-955a24565c86a3bd-0005",
+    "cfe-955a24565c86a3bd-0010",
+    "cfe-04001cdeb1a99e75-0000",
+    "cfe-04001cdeb1a99e75-0002",
+    "cfe-04001cdeb1a99e75-0007",
+    "cfe-dfd6b99ab0363d8b-0001",
+    "cfe-dfd6b99ab0363d8b-0004",
+    "cfe-dfd6b99ab0363d8b-0011",
+    "cfe-2aa05a91918ef16f-0001",
+    "cfe-2aa05a91918ef16f-0008",
+    "cfe-2aa05a91918ef16f-0010",
+    "cfe-6b74a751f86e1545-0006",
+    "cfe-6b74a751f86e1545-0008",
+    "cfe-6b74a751f86e1545-0010",
+    "cfe-1d0c0c0c93eeb10c-0008",
+    "cfe-1d0c0c0c93eeb10c-0011",
+    "cfe-1d0c0c0c93eeb10c-0012",
+    "cfe-928b1415eae12d6c-0002",
+    "cfe-928b1415eae12d6c-0006",
+    "cfe-928b1415eae12d6c-0011"
+  ]
+}
