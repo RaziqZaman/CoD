@@ -1,0 +1,30 @@
+{
+  "experiment": "paper_prompt_single_output_flip_controls_240_v1",
+  "results_dir": "results/paper_single_20261204",
+  "artifacts_dir": "artifacts/paper_single_20261204",
+  "source_root": "artifacts/generator_suite",
+  "historical_results": "results/generator_suite",
+  "generator_configs": {
+    "qwen25_15b": "diverse_cod/config/generator_suite_qwen15.json",
+    "smollm2_17b": "diverse_cod/config/generator_suite_smollm.json",
+    "qwen25_3b": "diverse_cod/config/generator_suite_qwen3.json",
+    "phi35_mini": "diverse_cod/config/generator_suite_phi35.json"
+  },
+  "datasets": ["amazon", "cola", "imdb", "sst2", "yelp", "sentiment140"],
+  "seeds": [0, 1, 2, 3, 4],
+  "policies": ["unchecked", "flip_checked"],
+  "budget": 32,
+  "original_count": 16,
+  "protocol": {
+    "scope": "240 planned conditions: four local generators, six datasets, five seeds, two flip policies; infeasible checked conditions are reported without training",
+    "prompt": "Appendix C.2 wording, with the original supplied ground-truth class as source; local generator chat templates",
+    "generation": "One greedy output per original, do_sample=false, one beam, no semantic retries or candidate pools. Reuse shared originals across seeds. NF4 precision and pinned revisions match existing local study. Existing token caps retained: IMDb 768, other datasets 128; input cap 2048.",
+    "output": "Use decoded output directly, preserving whitespace, quotation marks, unchanged, duplicate, malformed and empty responses. No surface, overlap or target-agreement filter. Diagnostic flags do not change selection.",
+    "hard_labels": "Originals retain supplied labels; every generated output receives the opposite supplied label in both policies, even when the teacher misclassified the original",
+    "unchecked": "Use all 16 originals and all 16 generated outputs",
+    "flip_checked": "Require each generated output's teacher argmax to differ from its original's teacher argmax. No additional target-class agreement requirement. If any output fails, record the entire configuration as infeasible, preserving the fixed 16+16 budget without resampling.",
+    "pairing": "Both policies share generated outputs. When all 16 flip, train both with identical data and seed and check prediction agreement; these are not independent data draws.",
+    "training": "Frozen archived originals, teachers, evaluation sets and student hyperparameters, 40 optimizer steps; evaluate final checkpoint once per completed fit",
+    "interpretation": "Single-output local-generator paper-prompt controls, not an exact reproduction of the original GPT-4o experiment. Earlier repeated-paper-prompt runs used teacher source labels and stochastic candidate pools, so comparisons change more than selection."
+  }
+}
