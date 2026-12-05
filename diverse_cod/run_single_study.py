@@ -53,10 +53,18 @@ def freeze_json(path, value):
         write_json(path, value)
 
 
+def historical_control_condition(study):
+    condition = study.get('historical_control_condition', 'cod')
+    if condition not in ('cod', 'kd'):
+        raise ValueError('Historical control condition must be cod or kd')
+    return condition
+
+
 def initialize(study):
     if (study['budget'], study['original_count'], study['policies']) != (
             32, 16, ['unchecked', 'flip_checked']):
         raise ValueError('This protocol requires 16+16 and both declared policies')
+    historical_control_condition(study)
     root = Path(study['results_dir'])
     freeze_json(root / 'config.json', study)
     files = ['diverse_cod/run_single_study.py', 'diverse_cod/generate_single.py',
@@ -144,11 +152,18 @@ def training_records(frozen, policy, total=32):
 
 
 def check_archived_controls(study, generator, dataset, originals_by_seed, cfg):
+    # An extension can use its matched 32-original KD run as the reference;
+    # generating an unrelated pooled CoD baseline is not required. Existing
+    # studies retain their archived CoD reference unless explicitly configured.
+    condition = historical_control_condition(study)
     for seed, originals in originals_by_seed.items():
-        path = Path(study['historical_results']) / generator / dataset / 'k32' / f'seed{seed}' / 'cod'
+        path = Path(study['historical_results']) / generator / dataset / 'k32' / f'seed{seed}' / condition
         old = read_json(path / 'run.json')
+        if condition == 'kd' and (old.get('condition') != 'kd' or old.get('real_count') != 32
+                                  or old.get('total_count') != 32 or len(old['training_ids']) != 32):
+            raise ValueError('Archived KD control must contain exactly 32 originals')
         if old['training_ids'][:16] != [r['id'] for r in originals[:16]]:
-            raise ValueError('Original order differs from archived CoD')
+            raise ValueError(f'Original order differs from archived {condition.upper()}')
         for key in TRAINING_KEYS:
             if old['config'].get(key) != cfg.get(key):
                 raise ValueError(f'Archived training setting differs: {key}')

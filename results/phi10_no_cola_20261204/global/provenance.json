@@ -1,0 +1,32 @@
+{
+  "created_at": "2026-12-04T23:41:50.511623+00:00",
+  "git_commit": "e9b14e514e2c9a01af924cc1b1ef2efec1e8210d",
+  "protocol": {
+    "boundary_objective": "Globally minimize the sum of absolute binary teacher-logit margins with exactly three selections per anchor. Nominal eligibility allows either teacher-predicted class; strict eligibility requires a target-class flip.",
+    "candidate_budget": "16 initial attempts per anchor; up to 80. Retry the union of deficient anchors in BOTH prompt arms so each original gets the same attempt count across prompts.",
+    "comparisons": "Paired global_diverse minus global_boundary within each generator/prompt/policy; paired paper minus strategy; paired strict minus nominal for Phi. Seed intervals are exploratory and conditional on fixed data/pools.",
+    "diversity_objective": "Globally maximize minimum cosine distance among the 24 normalized own-anchor teacher-representation displacement vectors, including cross-anchor pairs, with exactly three selections per anchor. Require an optimality certificate.",
+    "eligibility": "Shared surface, representation, overlap and duplicate filters. Reject eligible duplicate text across anchors symmetrically, including nominal teacher-nonflips.",
+    "evaluation": "No development/evaluation labels or student performance select pools, candidates, retries, or checkpoints. Evaluate the final checkpoint once per fit.",
+    "generation": "Same model revision, NF4 precision, temperature 0.9, top-p 0.95, token limit, and generation seed across prompt arms.",
+    "historical_controls": "Archived CoD/random/greedy results are contextual only; new pools and sanitation can differ. This 600-cell grid does not rerun those controls.",
+    "outcomes": "Record every planned cell; report infeasibility and uncertified optimization without padding, imputation, anchor replacement, or presenting approximate solutions as global optima.",
+    "paper_prompt": "Appendix C.2 text with repeated stochastic sampling; no editing-strategy variation. This is a prompt control, not an exact paper reproduction.",
+    "phi_pool_policy": "Both nominal and strict selections use the same final pool. Phi retries require three strict-eligible candidates per original for BOTH prompts.",
+    "scope": "200 new conditions: Phi only, five datasets, seeds 5..9, two prompts, two policies, two selectors.",
+    "source_class": "Use the frozen teacher prediction in BOTH prompts, including the paper-template control; original supplied label remains the original training label."
+  },
+  "source_hashes": {
+    "diverse_cod/config/generator_suite_phi35.json": "9afc41ee9ca805cf4f2cfd79b315247c6bc995bc1b762f8b024c35843c5663f1",
+    "diverse_cod/config/paper_reproduction.json": "a90089b8729ec30598f5f25b9bf6a9daadf38a070f70df1f77d7ecf748fc5815",
+    "diverse_cod/data.py": "c86e122774b89d77a138e9e8ea94a3f27062625788351bd8d87031265dc3a00d",
+    "diverse_cod/distill.py": "0992f8aafa4faaabbdb3e02f6fc796eb5e92505043115c2ee50fb8cf7c47afef",
+    "diverse_cod/generate.py": "d86df1058b20b632dfe385231aa691e67d2dbee6741da227bf1b9d7f0e2990ee",
+    "diverse_cod/global_select.py": "116ca72927e25f5671bce830555e46e9e0ed442a5414274343ea0e84e29846d4",
+    "diverse_cod/run_experiments.py": "14ae5b4c61878cd1792cd8a353582f421007bedba0bceeb2b3dc42c3e28a27c5",
+    "diverse_cod/run_global_study.py": "67f6c2515d25edde189a232de87062f5f3b808adf3a5edfd974c83cd850aa638",
+    "diverse_cod/select.py": "6b05acf2c70933239b859af0dbf30381f18c0f11f03dfb8be457a5fe21894dd2",
+    "diverse_cod/utils.py": "06442ff2ab131cc6b820987e726fc44b379ba18e520446a2e5945152eae2670f",
+    "diverse_cod/validate_cfe.py": "c71d1015dd683656404b4ae360e094626e1f784505796fdfe8b30108fdf9d666"
+  }
+}
