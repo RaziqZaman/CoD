@@ -235,6 +235,14 @@ def summarize(rows):
             row.update(paired_n=len(matched), paired_seeds=[r["seed"] for r in matched],
                        matched_kd_accuracy_percent=mean(lookup[(dataset, r["seed"], "kd")]["accuracy_percent"] for r in matched) if matched else None)
             row.update({f"delta_vs_kd_{key}_pp": value for key, value in delta_stats.items() if key != "n"})
+            paper_matched = [r for r in completed if lookup[(dataset, r["seed"], "paper_cod")]["status"] == "completed"]
+            method_mean = mean(r["accuracy_percent"] for r in paper_matched) if paper_matched else None
+            paper_mean = mean(lookup[(dataset, r["seed"], "paper_cod")]["accuracy_percent"] for r in paper_matched) if paper_matched else None
+            row.update(paper_cod_paired_n=len(paper_matched),
+                       paper_cod_paired_seeds=[r["seed"] for r in paper_matched],
+                       matched_method_accuracy_vs_paper_cod_percent=method_mean,
+                       matched_paper_cod_accuracy_percent=paper_mean,
+                       relative_gain_vs_paper_cod_percent=100*(method_mean/paper_mean-1) if paper_mean else None)
             summary.append(row)
             paired.append({k: row[k] for k in ("generator", "dataset", "method", "method_label", "paired_n", "paired_seeds", "matched_kd_accuracy_percent",
                                                "delta_vs_kd_mean_pp", "delta_vs_kd_sd_pp", "delta_vs_kd_ci95_low_pp", "delta_vs_kd_ci95_high_pp")})
@@ -251,7 +259,8 @@ def write_csv(path, rows):
 
 def render(summary, output, complete, kind="accuracy_delta"):
     combined = kind == "accuracy_delta_ci95"
-    width, height = (18.4, 14.0) if combined else (15.9, 11.2 if kind == "accuracy_delta" else 11.7)
+    show_relative = kind == "accuracy_delta"
+    width, height = (18.4, 14.0) if combined else (15.9, 12.4 if show_relative else 11.7)
     fig = plt.figure(figsize=(width, height), facecolor="white")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set(xlim=(0, width), ylim=(height, 0))
@@ -268,7 +277,7 @@ def render(summary, output, complete, kind="accuracy_delta"):
         ax.add_patch(Rectangle((left, y), right-left, h, facecolor=color, edgecolor="none"))
 
     subtitles = {
-        "accuracy_delta": "Accuracy %  (paired Δ vs KD, percentage points)",
+        "accuracy_delta": "Accuracy %  (paired Δ vs KD, pp)  ·  [Relative gain vs paper CoD, %]",
         "accuracy_delta_ci95": "Accuracy %  (paired Δ vs KD, percentage points)  ·  95% confidence intervals shown below",
         "accuracy_ci95": "Accuracy %  [95% confidence interval across seeds]",
         "paired_delta_ci95": "Paired accuracy difference vs KD, percentage points  [95% confidence interval]",
@@ -289,7 +298,7 @@ def render(summary, output, complete, kind="accuracy_delta"):
                       if r["dataset"] == dataset and r["n_completed"]), default=None)
         for dataset in DATASETS
     }
-    y, row_h = 2.71, .70 if combined else .49
+    y, row_h = 2.71, .70 if combined else .57 if show_relative else .49
     groups = [("BASELINES", list(METHODS)[:3]), ("GLOBAL SELECTION · NO FLIP REQUIRED", list(METHODS)[3:7]),
               ("GLOBAL SELECTION · TEACHER FLIP REQUIRED", list(METHODS)[7:])]
     for label, methods in groups:
@@ -332,6 +341,14 @@ def render(summary, output, complete, kind="accuracy_delta"):
                             text(center, y+.58, interval, size=8.5, color=muted, ha="center")
                         elif n < 10:
                             text(center, y+.58, f"n={n}/10", size=8.5, color=muted, ha="center")
+                    elif show_relative:
+                        gain = row["relative_gain_vs_paper_cod_percent"]
+                        value = f"[{gain:+.2f}%]" if gain is not None else "[Gain unavailable]"
+                        if n < 10:
+                            value += f" · n={n}/10"
+                        if row["paper_cod_paired_n"] != n:
+                            value += f" · paired n={row['paper_cod_paired_n']}"
+                        text(center, y+.42, value, size=9.5, weight=weight, color=muted, ha="center")
                     elif n < 10:
                         text(center, y+.39, f"n={n}/10", size=8.5, color=muted, ha="center")
                 else:
@@ -358,6 +375,7 @@ def render(summary, output, complete, kind="accuracy_delta"):
     ]
     if kind == "accuracy_delta":
         notes = [line for line in notes if not line.startswith(("95% intervals", "These t intervals"))]
+        notes.insert(3, "[x%] = 100 × (method mean / paper CoD mean − 1), using matching completed seeds; paper CoD is the unchecked baseline throughout.")
     footer = y+.33
     ax.plot([left, right], [footer-.14, footer-.14], lw=.8, color="#B7C4CF")
     for line in notes:
@@ -387,7 +405,8 @@ def main():
                  ok=not errors and (complete or args.allow_incomplete), counts=counts,
                  completed_predictions_verified=completed_audits, terminal_failures_verified=failure_audits,
                  errors=errors, source_sha256={relative(p): sha256(p) for p in sorted(sources)},
-                 statistical_method="Two-sided 95% Student t intervals across completed seeds for n>=2; paired method-minus-KD differences on shared completed seeds; no multiplicity correction.")
+                 statistical_method="Two-sided 95% Student t intervals across completed seeds for n>=2; paired method-minus-KD differences on shared completed seeds; no multiplicity correction.",
+                 relative_gain_method="100 * (mean method accuracy / mean unchecked paper CoD accuracy - 1), with both means computed on shared completed seeds; undefined for no matched seeds or a zero baseline.")
     (output/"audit.json").write_text(json.dumps(audit, indent=2)+"\n")
     write_csv(output/"run_metrics.csv", rows)
     require(not errors, f"Reporting audit failed: {errors[:5]}")
