@@ -35,11 +35,11 @@ def main():
     prompt_lines = wrapper.wrap(excerpt)
     assert "".join(prompt_lines) == excerpt
     prompt_size, prompt_spacing = 15, 1.28
-    line_height = prompt_size*prompt_spacing/72
-    prompt_height = .95 + len(prompt_lines)*line_height
-    prompt_top = 1.58
-    sampling_top = prompt_top + prompt_height + .35
-    width, height = 9.4, sampling_top + 1.43
+    line_height = .38
+    prompt_height = 3.2
+    prompt_top = 3.0
+    sampling_top = 7.3
+    width = height = 9.4
     fig = plt.figure(figsize=(width, height), facecolor="white")
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set(xlim=(0, width), ylim=(height, 0))
@@ -57,9 +57,9 @@ def main():
                               boxstyle="round,pad=0.025,rounding_size=0.09",
                               facecolor=fill, edgecolor="#BBCDD7", linewidth=1.0)
         ax.add_patch(patch)
-        text(center, y+.25, title, title_size, "bold")
+        text(center, y+.35, title, title_size, "bold")
         if body:
-            text(center, y+.29+(h-.29)/2, body, 11.5)
+            text(center, y+.45+(h-.45)/2, body, 11.5)
         return patch
 
     def arrow(top, bottom):
@@ -67,9 +67,9 @@ def main():
                                     mutation_scale=14, linewidth=1.5, color=line,
                                     shrinkA=0, shrinkB=1))
 
-    box(.35, .87, "1   Start with 8 originals",
+    box(.6, 1.3, "1   Start with 8 originals",
         "Use the frozen teacher’s prediction for each original.")
-    arrow(1.25, prompt_top-.03)
+    arrow(1.93, prompt_top-.03)
     prompt_box = box(prompt_top, prompt_height, "2   Paper-prompt excerpt", title_size=14)
 
     # Place colored spans on common baselines so the requested phrase can wrap
@@ -88,14 +88,14 @@ def main():
                 colored_text.append(value)
             prefix_width = renderer.get_text_width_height_descent(content[:start], font, False)[0]/fig.dpi
             prompt_artists.append(ax.text(
-                left+.3+prefix_width, prompt_top+.82+index*line_height, value,
+                left+.3+prefix_width, prompt_top+1.25+index*line_height, value,
                 fontproperties=font, color=highlight_color if colored else navy,
                 va="baseline", ha="left"))
         offset += len(content)
     assert "".join(colored_text) == highlight
 
     arrow(prompt_top+prompt_height+.03, sampling_top-.03)
-    box(sampling_top, 1.08, "3   Sample 16 candidate outputs per original",
+    box(sampling_top, 1.5, "3   Sample 16 candidate outputs per original",
         "Same prompt each time · temperature 0.9 · top-p 0.95\nBatch size 4 · output limit: 128 tokens (768 for IMDb)")
 
     fig.canvas.draw()
