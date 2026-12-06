@@ -31,7 +31,7 @@ def blank(width, height):
     return fig, ax
 
 
-def square(data, coordinates, audit, view):
+def square(data, coordinates, audit, view, cropped=False):
     arm, method, title, subtitle, stem = view
     rows = data["candidates"][arm]
     for row in rows:
@@ -39,20 +39,30 @@ def square(data, coordinates, audit, view):
     selected = audit["selected_indices_zero_based"][method] if method else []
     color = ORANGE if method == "boundary" else TEAL if method == "diverse" else BLUE
     fig, ax = blank(10, 10)
+    # Refit the retained vertical band into a square canvas. The 3D axes keep
+    # their equal box aspect, so this changes layout without stretching geometry.
+    crop_top, crop_bottom = 1.39, 9.55
+    if cropped:
+        ax.set_ylim(crop_bottom, crop_top)
     record = data["search_record"]
     dataset = {"imdb": "IMDb", "yelp": "Yelp", "sst2": "SST-2", "amazon": "Amazon", "sentiment140": "Sentiment140"}[record["dataset"]]
     policy = "FLIP REQUIRED" if data["policy"] == "strict" else "NO FLIP REQUIRED"
-    txt(ax, .43, .22, f"PHI-3.5 MINI  /  {dataset} · SEED {record['seed']}  /  {policy}", 10, color=MUTED, weight="bold")
-    txt(ax, .43, .58, title, 22, weight="bold")
-    txt(ax, .43, 1.04, subtitle, 11.5, color=MUTED)
+    if not cropped:
+        txt(ax, .43, .22, f"PHI-3.5 MINI  /  {dataset} · SEED {record['seed']}  /  {policy}", 10, color=MUTED, weight="bold")
+        txt(ax, .43, .58, title, 22, weight="bold")
+        txt(ax, .43, 1.04, subtitle, 11.5, color=MUTED)
     panel(ax, .43, 1.43, 9.14, 1.15, fill="#EDF3FA")
     prediction = "POSITIVE" if data["anchor"]["teacher_prediction"] else "NEGATIVE"
     txt(ax, .62, 1.56, f"ORIGINAL · TEACHER {prediction}", 9, color=MUTED, weight="bold")
     original = data["anchor"]["text"]
     short = len(original) <= 130
     txt(ax, .62, 1.83, "\n".join(textwrap.wrap(original, width=78 if short else 108)), 14.2 if short else 11.6)
+    plot_position = [.025, .14, .95, .60]
+    if cropped:
+        plot_position = [.025, (crop_bottom-8.6)/(crop_bottom-crop_top),
+                         .95, 6/(crop_bottom-crop_top)]
     make_plot(fig, rows, coordinates[:16] if arm == "paper" else coordinates[16:], selected, color,
-              position=[.025, .14, .95, .60], camera=audit["camera"], axis_limits=audit["axis_limits"])
+              position=plot_position, camera=audit["camera"], axis_limits=audit["axis_limits"])
     if method:
         txt(ax, .63, 8.66, "ACTUAL PAIRWISE ANGLES · FULL 768-D SPACE", 9.5, color=MUTED, weight="bold")
         for j, (pair, angle) in enumerate(zip(audit[method]["pair_ids"], audit[method]["true_angles_degrees"])):
@@ -69,10 +79,11 @@ def square(data, coordinates, audit, view):
         else:
             spread_text = f"Eligible CFEs · mean pairwise angle in full space: {spread:.1f}°"
         txt(ax, .62, 9.02, spread_text, 12.2, color=BLUE, weight="bold")
+    if not method or cropped:
         txt(ax, .62, 9.36, "● eligible candidate       × filtered output       ★ original", 9, color=MUTED)
     true_b = audit["boundary"]["true_angles_degrees"]
     projected_b = audit["boundary"]["projected_angles_degrees"]
-    if audit["projection_method"] == "balanced_prompt_svd":
+    if not cropped and audit["projection_method"] == "balanced_prompt_svd":
         txt(ax, .43, 9.61, "One joint 3D projection, fitted to both eligible prompt pools with equal arm weights. Unit teacher-edit directions.", 8.3, color=MUTED)
         if method:
             projected_d = audit["diverse"]["projected_angles_degrees"]
@@ -81,7 +92,7 @@ def square(data, coordinates, audit, view):
         else:
             disclosure = "Full-space and projected means are both shown above. The projection changes angles. Repeated texts share a point."
         txt(ax, .43, 9.81, disclosure, 8.3, color=MUTED)
-    else:
+    elif not cropped:
         txt(ax, .43, 9.61, "Unit teacher-edit directions projected onto the selected diversity span. Selected diversity angles are preserved.", 8.3, color=MUTED)
         txt(ax, .43, 9.81, f"Boundary: {min(true_b):.1f}–{max(true_b):.1f}° in full space; {min(projected_b):.1f}–{max(projected_b):.1f}° in 3D. Repeated texts share a point.", 8.3, color=MUTED)
     for ext in ("png", "svg", "pdf"):
@@ -136,7 +147,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=OUT,
                         help="Directory containing example.json and receiving the rendered assets")
-    OUT = parser.parse_args().output_dir.resolve()
+    parser.add_argument("--crop-square-frame", action="store_true",
+                        help="Remove headings and footers from standalone squares, retaining original through legend")
+    parser.add_argument("--squares-only", action="store_true",
+                        help="Export standalone images without rebuilding the presentation")
+    args = parser.parse_args()
+    OUT = args.output_dir.resolve()
     OUT.mkdir(parents=True, exist_ok=True)
     data = json.loads((OUT/"example.json").read_text())
     if data["policy"] == "strict":
@@ -149,7 +165,10 @@ def main():
     audit["display_warning"] = "This projection can change both prompt-pool and selected-trio angles. Printed values always use the full 768-dimensional representations."
     (OUT/"projection.json").write_text(json.dumps(audit, indent=2)+"\n")
     for view in VIEWS:
-        square(data, coordinates, audit, view)
+        square(data, coordinates, audit, view, cropped=args.crop_square_frame)
+    if args.squares_only:
+        print(OUT)
+        return
     with PdfPages(OUT/"phi_representation_slides.pdf") as pdf:
         for index, view in enumerate(VIEWS, 1):
             arm, method, _, _, stem = view
