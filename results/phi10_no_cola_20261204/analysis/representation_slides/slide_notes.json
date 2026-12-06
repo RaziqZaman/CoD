@@ -1,0 +1,1260 @@
+{
+  "dataset": "Sentiment140",
+  "seed": 3,
+  "generator": "microsoft/Phi-3.5-mini-instruct",
+  "generator_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+  "policy": "nominal / no teacher flip required",
+  "anchor_id": "sentiment140:train:868223",
+  "original_text_exact": "@toddwaller may 5th ",
+  "original_teacher_prediction": 1,
+  "original_teacher_label": "positive",
+  "original_dataset_label": 1,
+  "teacher": "artifacts/paper_reproduction/teachers_released_5k/sentiment140",
+  "representation_dimension": 768,
+  "representation_pooling": "last_hidden_layer_masked_mean_excluding_special_and_padding",
+  "direction_definition": "u_i = (h(candidate_i) - h(original)) / ||h(candidate_i) - h(original)||; all reported angles use the full 768-dimensional teacher space.",
+  "actual_selections": {
+    "boundary": [
+      "C1",
+      "C6",
+      "C10"
+    ],
+    "diversity": [
+      "C1",
+      "C2",
+      "C6"
+    ]
+  },
+  "full_space_pair_angles": {
+    "boundary": [
+      {
+        "pair": [
+          "C1",
+          "C6"
+        ],
+        "angle_degrees": 92.28906732710398
+      },
+      {
+        "pair": [
+          "C1",
+          "C10"
+        ],
+        "angle_degrees": 65.71862580050836
+      },
+      {
+        "pair": [
+          "C6",
+          "C10"
+        ],
+        "angle_degrees": 97.20350497534322
+      }
+    ],
+    "diverse": [
+      {
+        "pair": [
+          "C1",
+          "C2"
+        ],
+        "angle_degrees": 86.67202924156352
+      },
+      {
+        "pair": [
+          "C1",
+          "C6"
+        ],
+        "angle_degrees": 92.28906732710398
+      },
+      {
+        "pair": [
+          "C2",
+          "C6"
+        ],
+        "angle_degrees": 91.64349582958727
+      }
+    ]
+  },
+  "interpretation": "This example was chosen for a near-orthogonal diversity trio, after inspecting candidate geometry. It is illustrative, not a representative sample. The boundary trio is also spread out (65.7–97.2 degrees), not clustered.",
+  "nominal_eligibility_note": "C1 and C6 do not flip the teacher: both remain positive. They are eligible because this is the no-flip policy. Stored rejection_reason=teacher_nonflip does not mean nominal ineligibility. Both are selected by boundary and diversity.",
+  "generation": "Paper uses one fixed sentiment prompt repeated 16 times. Custom cycles eight editing strategies twice, yielding two draws per strategy. Both insert the teacher-predicted source label. Temperature 0.9, top-p 0.95, batch 4, output cap 128 tokens, generation seed 481.",
+  "generation_strategy_names": [
+    "lexical",
+    "entity",
+    "composition",
+    "syntax",
+    "context",
+    "domain_phrase",
+    "implication",
+    "minimal_phrase"
+  ],
+  "candidate_display_note": "Each arm contains all 16 generation attempts, including duplicates and filtered attempts. Exact cleaned text and raw responses are retained in candidates.csv. P and C prefixes distinguish arms; raw candidate IDs alone can collide across prompt arms.",
+  "plot_only_scoring_note": "Existing original and selected-candidate vectors are unchanged. Six exact-text historical-cache vectors and nine new plot-only teacher-inference vectors fill the 15 unscored attempts. They remain ineligible and did not participate in experimental selection or student training.",
+  "plot_only_embedding_audit": {
+    "n": 15,
+    "control_id": "cfe-cfe5df59b0b7cde8-0000",
+    "control_cosine": 0.9999999999999997,
+    "control_relative_l2": 3.323353041134853e-08,
+    "teacher": "artifacts/paper_reproduction/teachers_released_5k/sentiment140",
+    "max_length": 256,
+    "selection_and_original_cached_representations_unchanged": true,
+    "historical_exact_text_cache_preferred_for": [
+      {
+        "prompt": "paper",
+        "candidate_id": "cfe-cfe5df59b0b7cde8-0006"
+      },
+      {
+        "prompt": "paper",
+        "candidate_id": "cfe-cfe5df59b0b7cde8-0007"
+      },
+      {
+        "prompt": "strategy",
+        "candidate_id": "cfe-cfe5df59b0b7cde8-0007"
+      },
+      {
+        "prompt": "strategy",
+        "candidate_id": "cfe-cfe5df59b0b7cde8-0008"
+      },
+      {
+        "prompt": "strategy",
+        "candidate_id": "cfe-cfe5df59b0b7cde8-0014"
+      },
+      {
+        "prompt": "strategy",
+        "candidate_id": "cfe-cfe5df59b0b7cde8-0015"
+      }
+    ],
+    "new_inference_representations_used": 9
+  },
+  "boundary_objective": "Global boundary selection minimizes total absolute binary teacher logit margin, with exactly three CFEs per original. No boundary plane is inferred or invented in the visualization.",
+  "diversity_objective": "Global diversity selection maximizes the minimum pairwise cosine distance across 24 normalized own-anchor displacements (eight originals, three CFEs each); the shown trio is the actual subset belonging to this original, not a separate local reoptimization.",
+  "prompt_manifests": {
+    "paper": [
+      {
+        "path": "artifacts/global_selection_20261204/phi35_mini/paper/generation/sentiment140/0988febffbe481ec/manifest.json",
+        "settings": {
+          "model": "microsoft/Phi-3.5-mini-instruct",
+          "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "precision": "4bit",
+          "prompt_version": "cod-paper-repeated-v1",
+          "seed": 481,
+          "batch_size": 4,
+          "candidates_per_round": 16,
+          "temperature": 0.9,
+          "top_p": 0.95,
+          "max_new_tokens": 128,
+          "max_input_tokens": 2048,
+          "label_names": [
+            "negative",
+            "positive"
+          ],
+          "task_description": "tweet sentiment classification",
+          "paper_prompt_family": "sentiment",
+          "paper_prompt_source": "https://arxiv.org/pdf/2510.21631#page=21",
+          "source_label_policy": "teacher_prediction"
+        },
+        "resolved_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77"
+      }
+    ],
+    "strategy": [
+      {
+        "path": "artifacts/global_selection_20261204/phi35_mini/strategy/generation/sentiment140/df5b1066f4bb5824/manifest.json",
+        "settings": {
+          "model": "microsoft/Phi-3.5-mini-instruct",
+          "revision": "2fe192450127e6a83f7441aef6e3ca586c338b77",
+          "precision": "4bit",
+          "prompt_version": "diverse-cod-multiclass-rewrite-v2",
+          "seed": 481,
+          "batch_size": 4,
+          "candidates_per_round": 16,
+          "temperature": 0.9,
+          "top_p": 0.95,
+          "max_new_tokens": 128,
+          "max_input_tokens": 2048,
+          "label_names": [
+            "negative",
+            "positive"
+          ],
+          "task_description": "tweet sentiment classification"
+        },
+        "resolved_revision": "2fe192450127e6a83f7441aef6e3ca586c338b77"
+      }
+    ]
+  },
+  "source_paths": {
+    "pool": "artifacts/global_selection_20261204/phi35_mini/paired_pools/sentiment140/seed3/final.json",
+    "originals": "artifacts/generator_suite/phi35_mini/scored/sentiment140/seed3.json",
+    "selections": {
+      "boundary": "results/global_selection_20261204/phi35_mini/strategy/nominal/sentiment140/k32/seed3/global_boundary/selection.json",
+      "diverse": "results/global_selection_20261204/phi35_mini/strategy/nominal/sentiment140/k32/seed3/global_diverse/selection.json"
+    }
+  },
+  "source_sha256": {
+    "artifacts/generator_suite/phi35_mini/scored/sentiment140/seed3.json": "45d220edc583c5aed5bf7ef49d2ebb74c95bc427b3da256c8e126e4aba7b5719",
+    "artifacts/global_selection_20261204/phi35_mini/paired_pools/sentiment140/seed3/final.json": "0f4fbcaf0186c8fcc4ea8e70405f0d758a6c6cff5d9b1b82dc12cfb54f81a441",
+    "artifacts/global_selection_20261204/phi35_mini/paper/generation/sentiment140/0988febffbe481ec/manifest.json": "b6e590e6910f28572defccc9c42cf2055ae8a23c48006525528213939573f1c4",
+    "artifacts/global_selection_20261204/phi35_mini/strategy/generation/sentiment140/df5b1066f4bb5824/manifest.json": "4014bff31ff0c4da7ce982ecacb56aa3390330d6cdf4f607509b78a110edfc21",
+    "artifacts/global_selection_20261204/phi35_mini/teacher_cache/sentiment140/44b68e7d2a232a782fc9/0b878f4fbf6d25c6a38ce3fc78e1feda235d59c4570e99939b3c47fd00660e2c.repr.json": "a738e18142a62fca815a1713a2844a4f592dbc2001d79d1a2093e0cb097f63e3",
+    "artifacts/global_selection_20261204/phi35_mini/teacher_cache/sentiment140/44b68e7d2a232a782fc9/99c1cf892a3e5b5bc3f733b594697a7aee0a2d91a0db0d14e9f34380c7342f2a.repr.json": "72d3c01ae4ff8352007b9f9073afadbab36bf9bd4ad4e5e9ae9adf57f83329bb",
+    "results/global_selection_20261204/phi35_mini/strategy/nominal/sentiment140/k32/seed3/global_boundary/selection.json": "166061520b1a16d738508b9e49c966a3f956da409772574904c84fe61d1724bc",
+    "results/global_selection_20261204/phi35_mini/strategy/nominal/sentiment140/k32/seed3/global_diverse/selection.json": "94171e40e3ce94b0271b8f6b89a7147625b2b31faa53df3773c0993c14163ab4"
+  },
+  "complete_example_sha256": "cd060b7a586b0e698ce7e9684359007c5470f5514e66066b4dde3730e6e750c8",
+  "slides": [
+    {
+      "title": "Paper-prompt counterfactuals",
+      "text": "Show the original and all 16 paper-prompt generation attempts in the same teacher-space view used across the deck. Repeated wording does not guarantee distinct outputs: 10 attempts are nominal-eligible; the remaining 6 are duplicates or filtered outputs. Exact candidate text follows.",
+      "arm": "P",
+      "candidates": [
+        {
+          "display_id": "P1",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0000",
+          "cleaned_text": "Toddwaller may 5th hates.",
+          "raw_response": "\"Toddwaller may 5th hates.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 6.390625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P2",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0001",
+          "cleaned_text": "I regret @toddwaller's actions on May 5th.",
+          "raw_response": "\"I regret @toddwaller's actions on May 5th.\"",
+          "generation_strategy": "paper",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 6.859375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P3",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0002",
+          "cleaned_text": "Todd waller may 5th hates.",
+          "raw_response": "\"Todd waller may 5th hates.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 6.5625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P4",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0003",
+          "cleaned_text": "Toddwaller may not enjoy this experience.",
+          "raw_response": "\"Toddwaller may not enjoy this experience.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 4.640625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P5",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0004",
+          "cleaned_text": "Todd waller may 5th disappoints me.",
+          "raw_response": "\"Todd waller may 5th disappoints me.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 6.953125,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P6",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0005",
+          "cleaned_text": "Toddwaller may disappoint me on the 5th.",
+          "raw_response": "\"Toddwaller may disappoint me on the 5th.\"",
+          "generation_strategy": "paper",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 7.015625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P7",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0006",
+          "cleaned_text": "Todd waller may 5th hates.",
+          "raw_response": "\"Todd waller may 5th hates.\"",
+          "generation_strategy": "paper",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "negative",
+          "teacher_margin": 6.5625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P8",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0007",
+          "cleaned_text": "Todd waller may 5th hates.",
+          "raw_response": "\"Todd waller may 5th hates.\"",
+          "generation_strategy": "paper",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "negative",
+          "teacher_margin": 6.5625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P9",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0008",
+          "cleaned_text": "Todd waller may 5th dislikes.",
+          "raw_response": "\"Todd waller may 5th dislikes.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 6.03125,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P10",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0009",
+          "cleaned_text": "I despise @toddwaller on May 5th.",
+          "raw_response": "\"I despise @toddwaller on May 5th.\"",
+          "generation_strategy": "paper",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 7.046875,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P11",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0010",
+          "cleaned_text": "I regret @toddwaller may 5th.",
+          "raw_response": "\"I regret @toddwaller may 5th.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.125,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P12",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0011",
+          "cleaned_text": "Todd waller may not enjoy his experience.",
+          "raw_response": "\"Todd waller may not enjoy his experience.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 5.96875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P13",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0012",
+          "cleaned_text": "I regret @toddwaller's action on May 5th.",
+          "raw_response": "\"I regret @toddwaller's action on May 5th.\"",
+          "generation_strategy": "paper",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 6.921875,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P14",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0013",
+          "cleaned_text": "Toddwaller may have disappointed me.",
+          "raw_response": "\"Toddwaller may have disappointed me.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.03125,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P15",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0014",
+          "cleaned_text": "Todd waller may 5th hates this.",
+          "raw_response": "\"Todd waller may 5th hates this.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 6.5,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "P16",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0015",
+          "cleaned_text": "Todd Waller may not bring joy.",
+          "raw_response": "\"Todd Waller may not bring joy.\"",
+          "generation_strategy": "paper",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 6.609375,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        }
+      ],
+      "projection_note": "Fixed selection-conditioned 3D view for all slides; diversity-trio angles preserved, other geometry may be distorted. Full-space angle annotations are authoritative."
+    },
+    {
+      "title": "Custom-prompt counterfactuals",
+      "text": "Show all 16 custom-prompt attempts. The generator cycles eight editing strategies twice. Seven attempts are nominal-eligible; nine are duplicates or filtered outputs. The original and projection remain fixed. Exact candidate text follows.",
+      "arm": "C",
+      "candidates": [
+        {
+          "display_id": "C1",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0000",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "lexical",
+          "eligible": true,
+          "reason": "teacher_nonflip",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C2",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0001",
+          "cleaned_text": "@john_doe disappointment 5th",
+          "raw_response": "@john_doe disappointment 5th",
+          "generation_strategy": "entity",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.21875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C3",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0002",
+          "cleaned_text": "@toddwaller disappointed on May 5th",
+          "raw_response": "@toddwaller disappointed on May 5th",
+          "generation_strategy": "composition",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.140625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C4",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0003",
+          "cleaned_text": "@toddwaller mayhem unfolded on the 5th, with unsettling events and distressing occurrences overshadowing the day.",
+          "raw_response": "@toddwaller mayhem unfolded on the 5th, with unsettling events and distressing occurrences overshadowing the day.",
+          "generation_strategy": "syntax",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 4.25,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C5",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0004",
+          "cleaned_text": "@toddwaller distressed call on may 5th.\n\nIn the revised text, I changed the context from what seems to be a positive announcement or event (\"may 5th\") to a situation that indicates stress or trouble, which changes the sentiment to negative. The phrase \"distressed call\" conveys a sense of urgency and negative emotion, altering the overall mood of the message.",
+          "raw_response": "@toddwaller distressed call on may 5th.\n\nIn the revised text, I changed the context from what seems to be a positive announcement or event (\"may 5th\") to a situation that indicates stress or trouble, which changes the sentiment to negative. The phrase \"distressed call\" conveys a sense of urgency and negative emotion, altering the overall mood of the message.",
+          "generation_strategy": "context",
+          "eligible": false,
+          "reason": "excessive_length",
+          "teacher_label": "positive",
+          "teacher_margin": 1.083984375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C6",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0005",
+          "cleaned_text": "@toddwaller mayhem on the 5th",
+          "raw_response": "@toddwaller mayhem on the 5th",
+          "generation_strategy": "domain_phrase",
+          "eligible": true,
+          "reason": "teacher_nonflip",
+          "teacher_label": "positive",
+          "teacher_margin": 6.21875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C7",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0006",
+          "cleaned_text": "Negative tweet sentiment:\n@toddwaller may 5th - Frustration mounting due to constant disappointments.",
+          "raw_response": "Negative tweet sentiment:\n@toddwaller may 5th - Frustration mounting due to constant disappointments.",
+          "generation_strategy": "implication",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.0625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C8",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0007",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "minimal_phrase",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C9",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0008",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "lexical",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C10",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0009",
+          "cleaned_text": "@johnfailure may 5th",
+          "raw_response": "@johnfailure may 5th",
+          "generation_strategy": "entity",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 4.1640625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C11",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0010",
+          "cleaned_text": "@toddwaller disappointing may 5th",
+          "raw_response": "@toddwaller disappointing may 5th",
+          "generation_strategy": "composition",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.109375,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C12",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0011",
+          "cleaned_text": "@toddwaller disappointed on may 5th",
+          "raw_response": "@toddwaller disappointed on may 5th",
+          "generation_strategy": "syntax",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "negative",
+          "teacher_margin": 7.0625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C13",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0012",
+          "cleaned_text": "@toddwaller disaster on may 5th.",
+          "raw_response": "@toddwaller disaster on may 5th.",
+          "generation_strategy": "context",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 6.875,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C14",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0013",
+          "cleaned_text": "@toddwaller dismayed on march 5th",
+          "raw_response": "@toddwaller dismayed on march 5th",
+          "generation_strategy": "domain_phrase",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 7.09375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C15",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0014",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "implication",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C16",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0015",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "minimal_phrase",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        }
+      ],
+      "projection_note": "Fixed selection-conditioned 3D view for all slides; diversity-trio angles preserved, other geometry may be distorted. Full-space angle annotations are authoritative."
+    },
+    {
+      "title": "Boundary selection",
+      "text": "Highlight the actual boundary-selected C1, C6, and C10 among the custom candidates. Their full-space pair angles are 92.2891, 65.7186, and 97.2035 degrees. This boundary trio is spread out, not clustered. Boundary selection optimizes teacher confidence margin, not directional clustering. C1 and C6 remain teacher-positive and are allowed under the no-flip policy.",
+      "arm": "C",
+      "highlighted_ids": [
+        "C1",
+        "C6",
+        "C10"
+      ],
+      "pair_angles": [
+        {
+          "pair": [
+            "C1",
+            "C6"
+          ],
+          "angle_degrees": 92.28906732710398
+        },
+        {
+          "pair": [
+            "C1",
+            "C10"
+          ],
+          "angle_degrees": 65.71862580050836
+        },
+        {
+          "pair": [
+            "C6",
+            "C10"
+          ],
+          "angle_degrees": 97.20350497534322
+        }
+      ],
+      "candidates": [
+        {
+          "display_id": "C1",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0000",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "lexical",
+          "eligible": true,
+          "reason": "teacher_nonflip",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C2",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0001",
+          "cleaned_text": "@john_doe disappointment 5th",
+          "raw_response": "@john_doe disappointment 5th",
+          "generation_strategy": "entity",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.21875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C3",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0002",
+          "cleaned_text": "@toddwaller disappointed on May 5th",
+          "raw_response": "@toddwaller disappointed on May 5th",
+          "generation_strategy": "composition",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.140625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C4",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0003",
+          "cleaned_text": "@toddwaller mayhem unfolded on the 5th, with unsettling events and distressing occurrences overshadowing the day.",
+          "raw_response": "@toddwaller mayhem unfolded on the 5th, with unsettling events and distressing occurrences overshadowing the day.",
+          "generation_strategy": "syntax",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 4.25,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C5",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0004",
+          "cleaned_text": "@toddwaller distressed call on may 5th.\n\nIn the revised text, I changed the context from what seems to be a positive announcement or event (\"may 5th\") to a situation that indicates stress or trouble, which changes the sentiment to negative. The phrase \"distressed call\" conveys a sense of urgency and negative emotion, altering the overall mood of the message.",
+          "raw_response": "@toddwaller distressed call on may 5th.\n\nIn the revised text, I changed the context from what seems to be a positive announcement or event (\"may 5th\") to a situation that indicates stress or trouble, which changes the sentiment to negative. The phrase \"distressed call\" conveys a sense of urgency and negative emotion, altering the overall mood of the message.",
+          "generation_strategy": "context",
+          "eligible": false,
+          "reason": "excessive_length",
+          "teacher_label": "positive",
+          "teacher_margin": 1.083984375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C6",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0005",
+          "cleaned_text": "@toddwaller mayhem on the 5th",
+          "raw_response": "@toddwaller mayhem on the 5th",
+          "generation_strategy": "domain_phrase",
+          "eligible": true,
+          "reason": "teacher_nonflip",
+          "teacher_label": "positive",
+          "teacher_margin": 6.21875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C7",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0006",
+          "cleaned_text": "Negative tweet sentiment:\n@toddwaller may 5th - Frustration mounting due to constant disappointments.",
+          "raw_response": "Negative tweet sentiment:\n@toddwaller may 5th - Frustration mounting due to constant disappointments.",
+          "generation_strategy": "implication",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.0625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C8",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0007",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "minimal_phrase",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C9",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0008",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "lexical",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C10",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0009",
+          "cleaned_text": "@johnfailure may 5th",
+          "raw_response": "@johnfailure may 5th",
+          "generation_strategy": "entity",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 4.1640625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C11",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0010",
+          "cleaned_text": "@toddwaller disappointing may 5th",
+          "raw_response": "@toddwaller disappointing may 5th",
+          "generation_strategy": "composition",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.109375,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C12",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0011",
+          "cleaned_text": "@toddwaller disappointed on may 5th",
+          "raw_response": "@toddwaller disappointed on may 5th",
+          "generation_strategy": "syntax",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "negative",
+          "teacher_margin": 7.0625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C13",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0012",
+          "cleaned_text": "@toddwaller disaster on may 5th.",
+          "raw_response": "@toddwaller disaster on may 5th.",
+          "generation_strategy": "context",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 6.875,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C14",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0013",
+          "cleaned_text": "@toddwaller dismayed on march 5th",
+          "raw_response": "@toddwaller dismayed on march 5th",
+          "generation_strategy": "domain_phrase",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 7.09375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C15",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0014",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "implication",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C16",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0015",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "minimal_phrase",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        }
+      ],
+      "projection_note": "Fixed selection-conditioned 3D view for all slides; diversity-trio angles preserved, other geometry may be distorted. Full-space angle annotations are authoritative."
+    },
+    {
+      "title": "Diversity selection",
+      "text": "Highlight the actual diversity-selected C1, C2, and C6 among the same custom candidates. Their full-space pair angles are 86.6720, 92.2891, and 91.6435 degrees: nearly orthogonal. C1 and C6 are shared with boundary selection; diversity replaces C10 with C2. These are actual global-selector choices for this original, not a local reoptimization.",
+      "arm": "C",
+      "highlighted_ids": [
+        "C1",
+        "C2",
+        "C6"
+      ],
+      "pair_angles": [
+        {
+          "pair": [
+            "C1",
+            "C2"
+          ],
+          "angle_degrees": 86.67202924156352
+        },
+        {
+          "pair": [
+            "C1",
+            "C6"
+          ],
+          "angle_degrees": 92.28906732710398
+        },
+        {
+          "pair": [
+            "C2",
+            "C6"
+          ],
+          "angle_degrees": 91.64349582958727
+        }
+      ],
+      "candidates": [
+        {
+          "display_id": "C1",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0000",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "lexical",
+          "eligible": true,
+          "reason": "teacher_nonflip",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C2",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0001",
+          "cleaned_text": "@john_doe disappointment 5th",
+          "raw_response": "@john_doe disappointment 5th",
+          "generation_strategy": "entity",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.21875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C3",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0002",
+          "cleaned_text": "@toddwaller disappointed on May 5th",
+          "raw_response": "@toddwaller disappointed on May 5th",
+          "generation_strategy": "composition",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.140625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C4",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0003",
+          "cleaned_text": "@toddwaller mayhem unfolded on the 5th, with unsettling events and distressing occurrences overshadowing the day.",
+          "raw_response": "@toddwaller mayhem unfolded on the 5th, with unsettling events and distressing occurrences overshadowing the day.",
+          "generation_strategy": "syntax",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 4.25,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C5",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0004",
+          "cleaned_text": "@toddwaller distressed call on may 5th.\n\nIn the revised text, I changed the context from what seems to be a positive announcement or event (\"may 5th\") to a situation that indicates stress or trouble, which changes the sentiment to negative. The phrase \"distressed call\" conveys a sense of urgency and negative emotion, altering the overall mood of the message.",
+          "raw_response": "@toddwaller distressed call on may 5th.\n\nIn the revised text, I changed the context from what seems to be a positive announcement or event (\"may 5th\") to a situation that indicates stress or trouble, which changes the sentiment to negative. The phrase \"distressed call\" conveys a sense of urgency and negative emotion, altering the overall mood of the message.",
+          "generation_strategy": "context",
+          "eligible": false,
+          "reason": "excessive_length",
+          "teacher_label": "positive",
+          "teacher_margin": 1.083984375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C6",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0005",
+          "cleaned_text": "@toddwaller mayhem on the 5th",
+          "raw_response": "@toddwaller mayhem on the 5th",
+          "generation_strategy": "domain_phrase",
+          "eligible": true,
+          "reason": "teacher_nonflip",
+          "teacher_label": "positive",
+          "teacher_margin": 6.21875,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": true
+        },
+        {
+          "display_id": "C7",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0006",
+          "cleaned_text": "Negative tweet sentiment:\n@toddwaller may 5th - Frustration mounting due to constant disappointments.",
+          "raw_response": "Negative tweet sentiment:\n@toddwaller may 5th - Frustration mounting due to constant disappointments.",
+          "generation_strategy": "implication",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.0625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C8",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0007",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "minimal_phrase",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C9",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0008",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "lexical",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C10",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0009",
+          "cleaned_text": "@johnfailure may 5th",
+          "raw_response": "@johnfailure may 5th",
+          "generation_strategy": "entity",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 4.1640625,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": true,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C11",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0010",
+          "cleaned_text": "@toddwaller disappointing may 5th",
+          "raw_response": "@toddwaller disappointing may 5th",
+          "generation_strategy": "composition",
+          "eligible": true,
+          "reason": "",
+          "teacher_label": "negative",
+          "teacher_margin": 7.109375,
+          "teacher_score_plot_only": false,
+          "teacher_score_source": "experiment_final_pool",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C12",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0011",
+          "cleaned_text": "@toddwaller disappointed on may 5th",
+          "raw_response": "@toddwaller disappointed on may 5th",
+          "generation_strategy": "syntax",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "negative",
+          "teacher_margin": 7.0625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C13",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0012",
+          "cleaned_text": "@toddwaller disaster on may 5th.",
+          "raw_response": "@toddwaller disaster on may 5th.",
+          "generation_strategy": "context",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 6.875,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C14",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0013",
+          "cleaned_text": "@toddwaller dismayed on march 5th",
+          "raw_response": "@toddwaller dismayed on march 5th",
+          "generation_strategy": "domain_phrase",
+          "eligible": false,
+          "reason": "generation_token_limit",
+          "teacher_label": "negative",
+          "teacher_margin": 7.09375,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "new_teacher_inference_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C15",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0014",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "implication",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        },
+        {
+          "display_id": "C16",
+          "raw_candidate_id": "cfe-cfe5df59b0b7cde8-0015",
+          "cleaned_text": "@toddwaller mayhem 5th",
+          "raw_response": "@toddwaller mayhem 5th",
+          "generation_strategy": "minimal_phrase",
+          "eligible": false,
+          "reason": "duplicate_text",
+          "teacher_label": "positive",
+          "teacher_margin": 4.390625,
+          "teacher_score_plot_only": true,
+          "teacher_score_source": "historical_exact_text_cache_for_plot_only",
+          "selected_boundary": false,
+          "selected_diversity": false
+        }
+      ],
+      "projection_note": "Fixed selection-conditioned 3D view for all slides; diversity-trio angles preserved, other geometry may be distorted. Full-space angle annotations are authoritative."
+    }
+  ],
+  "projection": {
+    "method": "One fixed three-dimensional orthogonal projection onto the span of the actual selected diversity directions, followed by an orthogonal Procrustes rotation to approximately align that trio with the display axes.",
+    "basis_construction": "Q = QR(D_selected.T); the same orthonormal basis, subsequent orthogonal rotation, and camera are used for both prompt arms and all four slides.",
+    "selection_conditioned_view": true,
+    "preserved_geometry": "The selected diversity trio lies in the retained subspace, so its pairwise angles are preserved exactly in the three-dimensional projection. The Procrustes rotation preserves those projected angles and does not orthogonalize the observed vectors.",
+    "limitations": "The basis is chosen from the selected diversity trio. Other candidate vectors can lose components and have distorted lengths or angles in this projection. Two-dimensional screen angles additionally depend on the camera. Numerical angle annotations always report the full 768-dimensional values.",
+    "boundary_surface": "No teacher decision-boundary plane or surface is inferred or drawn.",
+    "metadata_path": "results/phi10_no_cola_20261204/analysis/representation_slides/projection.json"
+  }
+}
