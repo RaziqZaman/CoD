@@ -31,7 +31,7 @@ def blank(width, height):
     return fig, ax
 
 
-def square(data, coordinates, audit, view, cropped=False):
+def square(data, coordinates, audit, view, cropped=False, plot_only=False):
     arm, method, title, subtitle, stem = view
     rows = data["candidates"][arm]
     for row in rows:
@@ -41,7 +41,8 @@ def square(data, coordinates, audit, view, cropped=False):
     fig, ax = blank(10, 10)
     # Refit the retained vertical band into a square canvas. The 3D axes keep
     # their equal box aspect, so this changes layout without stretching geometry.
-    crop_top, crop_bottom = 1.39, 9.55
+    cropped = cropped or plot_only
+    crop_top, crop_bottom = (2.58 if plot_only else 1.39), 9.55
     if cropped:
         ax.set_ylim(crop_bottom, crop_top)
     record = data["search_record"]
@@ -51,12 +52,13 @@ def square(data, coordinates, audit, view, cropped=False):
         txt(ax, .43, .22, f"PHI-3.5 MINI  /  {dataset} · SEED {record['seed']}  /  {policy}", 10, color=MUTED, weight="bold")
         txt(ax, .43, .58, title, 22, weight="bold")
         txt(ax, .43, 1.04, subtitle, 11.5, color=MUTED)
-    panel(ax, .43, 1.43, 9.14, 1.15, fill="#EDF3FA")
-    prediction = "POSITIVE" if data["anchor"]["teacher_prediction"] else "NEGATIVE"
-    txt(ax, .62, 1.56, f"ORIGINAL · TEACHER {prediction}", 9, color=MUTED, weight="bold")
-    original = data["anchor"]["text"]
-    short = len(original) <= 130
-    txt(ax, .62, 1.83, "\n".join(textwrap.wrap(original, width=78 if short else 108)), 14.2 if short else 11.6)
+    if not plot_only:
+        panel(ax, .43, 1.43, 9.14, 1.15, fill="#EDF3FA")
+        prediction = "POSITIVE" if data["anchor"]["teacher_prediction"] else "NEGATIVE"
+        txt(ax, .62, 1.56, f"ORIGINAL · TEACHER {prediction}", 9, color=MUTED, weight="bold")
+        original = data["anchor"]["text"]
+        short = len(original) <= 130
+        txt(ax, .62, 1.83, "\n".join(textwrap.wrap(original, width=78 if short else 108)), 14.2 if short else 11.6)
     plot_position = [.025, .14, .95, .60]
     if cropped:
         plot_position = [.025, (crop_bottom-8.6)/(crop_bottom-crop_top),
@@ -95,6 +97,33 @@ def square(data, coordinates, audit, view, cropped=False):
     elif not cropped:
         txt(ax, .43, 9.61, "Unit teacher-edit directions projected onto the selected diversity span. Selected diversity angles are preserved.", 8.3, color=MUTED)
         txt(ax, .43, 9.81, f"Boundary: {min(true_b):.1f}–{max(true_b):.1f}° in full space; {min(projected_b):.1f}–{max(projected_b):.1f}° in 3D. Repeated texts share a point.", 8.3, color=MUTED)
+    for ext in ("png", "svg", "pdf"):
+        fig.savefig(OUT/f"{stem}.{ext}", dpi=200, facecolor="white")
+    plt.close(fig)
+
+
+def text_square(data, audit, method):
+    """Complement a selection plot with only its original and exact CFE texts."""
+    color = ORANGE if method == "boundary" else TEAL
+    stem = "boundary_text_square" if method == "boundary" else "diversity_text_square"
+    fig, ax = blank(10, 10)
+    panel(ax, .35, .28, 9.30, 1.63, fill="#EDF3FA")
+    prediction = "POSITIVE" if data["anchor"]["teacher_prediction"] else "NEGATIVE"
+    txt(ax, .58, .48, f"ORIGINAL · TEACHER {prediction}", 11.5, color=MUTED, weight="bold")
+    txt(ax, .58, .87, "\n".join(textwrap.wrap(data["anchor"]["text"], width=87)), 15)
+    texts = []
+    for rank, i in enumerate(audit["selected_indices_zero_based"][method]):
+        row = data["candidates"]["strategy"][i]
+        y = 2.40 + rank*2.40
+        gap = abs(row["teacher_logits"][1]-row["teacher_logits"][0])
+        pred = "positive" if row["teacher_prediction"] else "negative"
+        txt(ax, .58, y, f"C{i+1:02}  ·  teacher {pred}  ·  logit gap {gap:.3f}", 14, color=color, weight="bold")
+        texts.append(txt(ax, .58, y+.43, "\n".join(textwrap.wrap(row["text"], width=76)), 17))
+    fig.canvas.draw()
+    for artist in texts:
+        bounds = artist.get_window_extent(fig.canvas.get_renderer())
+        assert bounds.x1 < fig.bbox.x1-.15*fig.dpi, "CFE text exceeds right margin"
+        assert bounds.y0 > .15*fig.dpi, "CFE text exceeds bottom margin"
     for ext in ("png", "svg", "pdf"):
         fig.savefig(OUT/f"{stem}.{ext}", dpi=200, facecolor="white")
     plt.close(fig)
@@ -151,6 +180,10 @@ def main():
                         help="Remove headings and footers from standalone squares, retaining original through legend")
     parser.add_argument("--squares-only", action="store_true",
                         help="Export standalone images without rebuilding the presentation")
+    parser.add_argument("--plot-only-squares", action="store_true",
+                        help="Start standalone plot squares at the representation figure and end at its legend")
+    parser.add_argument("--text-companions", action="store_true",
+                        help="Export complementary square original-and-CFE-text images for slides 3 and 4")
     args = parser.parse_args()
     OUT = args.output_dir.resolve()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -165,7 +198,10 @@ def main():
     audit["display_warning"] = "This projection can change both prompt-pool and selected-trio angles. Printed values always use the full 768-dimensional representations."
     (OUT/"projection.json").write_text(json.dumps(audit, indent=2)+"\n")
     for view in VIEWS:
-        square(data, coordinates, audit, view, cropped=args.crop_square_frame)
+        square(data, coordinates, audit, view, cropped=args.crop_square_frame, plot_only=args.plot_only_squares)
+    if args.text_companions:
+        for method in ("boundary", "diverse"):
+            text_square(data, audit, method)
     if args.squares_only:
         print(OUT)
         return
