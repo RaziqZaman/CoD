@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import matplotlib.image as mpimg
 
-from render_representation_slides import geometry, make_plot, txt, panel, NAVY, BLUE, TEAL, ORANGE, MUTED
+from render_representation_slides import geometry, is_eligible, make_plot, txt, panel, NAVY, BLUE, TEAL, ORANGE, MUTED
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/phi10_no_cola_20261204/analysis/representation_slides_imdb"
@@ -52,7 +52,7 @@ def square(data, coordinates, audit, view):
     short = len(original) <= 130
     txt(ax, .62, 1.83, "\n".join(textwrap.wrap(original, width=78 if short else 108)), 14.2 if short else 11.6)
     make_plot(fig, rows, coordinates[:16] if arm == "paper" else coordinates[16:], selected, color,
-              position=[.025, .14, .95, .60])
+              position=[.025, .14, .95, .60], camera=audit["camera"])
     if method:
         txt(ax, .63, 8.66, "ACTUAL PAIRWISE ANGLES · FULL 768-D SPACE", 9.5, color=MUTED, weight="bold")
         for j, (pair, angle) in enumerate(zip(audit[method]["pair_ids"], audit[method]["true_angles_degrees"])):
@@ -60,7 +60,7 @@ def square(data, coordinates, audit, view):
             txt(ax, x, 8.97, f"{angle:.1f}°", 24, color=color, weight="bold")
             txt(ax, x+1.35, 9.14, " ↔ ".join(pair), 9, color=MUTED)
     else:
-        n = sum(row["nominal_eligible"] for row in rows)
+        n = sum(is_eligible(row) for row in rows)
         txt(ax, .62, 8.79, f"16 generated outputs · {n} eligible · {16-n} filtered", 13, weight="bold")
         txt(ax, .62, 9.18, "● eligible candidate       × filtered output       ★ original", 10, color=MUTED)
     txt(ax, .43, 9.61, "Unit teacher-edit directions projected onto the selected diversity span. Selected diversity angles are preserved.", 8.3, color=MUTED)
@@ -78,11 +78,12 @@ def list_panel(ax, rows, arm):
     txt(ax, 9.15, .94, "Text excerpts · × indicates a filtered output", 10.3, color=MUTED)
     y = 1.38
     for i, row in enumerate(rows):
-        label = f"{prefix}{i+1:02}" + (" ×" if not row["nominal_eligible"] else "")
-        txt(ax, 9.15, y, label, 9.8, color=BLUE if row["nominal_eligible"] else MUTED, weight="bold")
+        eligible = is_eligible(row)
+        label = f"{prefix}{i+1:02}" + (" ×" if not eligible else "")
+        txt(ax, 9.15, y, label, 9.8, color=BLUE if eligible else MUTED, weight="bold")
         excerpt = textwrap.shorten(row["text"].replace("\\n", " ").replace("\n", " "), width=130, placeholder=" …")
         lines = textwrap.wrap(excerpt, width=80)
-        txt(ax, 9.79, y, "\n".join(lines), 9.2, color=NAVY if row["nominal_eligible"] else MUTED)
+        txt(ax, 9.79, y, "\n".join(lines), 9.2, color=NAVY if eligible else MUTED)
         y += .18*len(lines) + .075
     assert y < 8.56, y
 
@@ -90,7 +91,9 @@ def list_panel(ax, rows, arm):
 def selection_text(ax, rows, audit, method, color):
     title = "Three more aligned edits" if method == "boundary" else "Three more separated edits"
     txt(ax, 9.15, .47, title, 20, weight="bold")
-    txt(ax, 9.15, .94, "Exact selected CFE texts", 10.3, color=MUTED)
+    subtitle = ("Exact selected CFE texts · 3/3 teacher flips verified" if audit["require_teacher_flip"]
+                else "Exact selected CFE texts")
+    txt(ax, 9.15, .94, subtitle, 10.3, color=MUTED)
     y = 1.40
     short = all(len(rows[i]["text"]) <= 160 for i in audit["selected_indices_zero_based"][method])
     for i in audit["selected_indices_zero_based"][method]:
@@ -119,6 +122,12 @@ def main():
     OUT = parser.parse_args().output_dir.resolve()
     OUT.mkdir(parents=True, exist_ok=True)
     data = json.loads((OUT/"example.json").read_text())
+    if data["policy"] == "strict":
+        for indices in data["search_record"]["selected_indices"].values():
+            for i in indices:
+                row = data["candidates"]["strategy"][i]
+                assert is_eligible(row)
+                assert row["teacher_prediction"] != data["anchor"]["teacher_prediction"]
     coordinates, audit = geometry(data)
     audit["display_warning"] = "This projection compresses boundary angles. Printed values always use the full 768-dimensional representations."
     (OUT/"projection.json").write_text(json.dumps(audit, indent=2)+"\n")

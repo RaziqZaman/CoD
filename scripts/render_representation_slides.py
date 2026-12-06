@@ -25,6 +25,11 @@ MUTED, GRAY = "#617487", "#A7B3BE"
 PAIRS = [(0, 1), (0, 2), (1, 2)]
 
 
+def is_eligible(row):
+    """Use the exported experiment policy, falling back to older nominal exports."""
+    return row["eligible_for_policy"] if "eligible_for_policy" in row else row["nominal_eligible"]
+
+
 def angles(v):
     v = v / np.linalg.norm(v, axis=1, keepdims=True)
     return [float(np.degrees(np.arccos(np.clip(v[a] @ v[b], -1, 1)))) for a, b in PAIRS]
@@ -52,9 +57,12 @@ def geometry(data):
     audit = {
         "method": "Orthogonal projection onto the span of the actual selected diversity directions, followed by a common orthogonal display transform.",
         "normalization": "Unit h(candidate)-h(original), where h is the cached masked mean final hidden layer.",
-        "dimension": 768, "basis": basis.tolist(), "camera": {"elev": 24, "azim": 43, "type": "orthographic"},
+        "dimension": 768, "basis": basis.tolist(),
+        "camera": data.get("display_camera", {"elev": 24, "azim": 43, "type": "orthographic"}),
         "same_projection_camera_limits_across_slides": True,
-        "selection_policy": "nominal: teacher flip not required",
+        "selection_policy": ("strict: teacher flip required" if data["policy"] == "strict"
+                             else "nominal: teacher flip not required"),
+        "require_teacher_flip": data["policy"] == "strict",
         "angle_measurements_use_full_space": True,
         "coordinates": {"paper": coordinates[:16].tolist(), "strategy": coordinates[16:].tolist()},
         "squared_norm_retained": {"paper": (coordinates[:16]**2).sum(1).tolist(), "strategy": (coordinates[16:]**2).sum(1).tolist()},
@@ -86,11 +94,12 @@ def panel(ax, x, y, w, h, fill="#F4F7FB", edge="none"):
                               facecolor=fill, edgecolor=edge, lw=.8))
 
 
-def make_plot(fig, rows, xyz, selected, color, position=None):
+def make_plot(fig, rows, xyz, selected, color, position=None, camera=None):
     ax = fig.add_axes(position or [.015, .155, .55, .595], projection="3d")
     ax.set_facecolor("none")
     ax.set_proj_type("ortho")
-    ax.view_init(elev=24, azim=43)
+    camera = camera or {"elev": 24, "azim": 43}
+    ax.view_init(elev=camera["elev"], azim=camera["azim"])
     ax.set_box_aspect((1, 1, 1))
     for setter in (ax.set_xlim, ax.set_ylim, ax.set_zlim):
         setter(-.50, 1.10)
@@ -110,7 +119,7 @@ def make_plot(fig, rows, xyz, selected, color, position=None):
     for ids in groups.values():
         i = ids[0]
         chosen = any(j in selected for j in ids)
-        eligible = any(rows[j]["nominal_eligible"] for j in ids)
+        eligible = any(is_eligible(rows[j]) for j in ids)
         c = color if chosen else (BLUE if not selected and eligible else GRAY)
         alpha = 1 if chosen or not selected else .30
         ax.quiver(0, 0, 0, *xyz[i], color=c, alpha=.90 if chosen else .15,
