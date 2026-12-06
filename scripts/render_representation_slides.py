@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render four presentation slides from actual Phi candidate pools and selections.
 
-The same orthogonal projection onto the selected diversity trio's span is used
-throughout. All displayed angular measurements use the original 768 dimensions.
+A common orthogonal projection is used throughout each deck. It can be fitted
+jointly to both prompt pools or to the selected diversity span. Full-space and
+projected angular measurements are stored separately.
 """
 import argparse
 import json
@@ -35,6 +36,13 @@ def angles(v):
     return [float(np.degrees(np.arccos(np.clip(v[a] @ v[b], -1, 1)))) for a, b in PAIRS]
 
 
+def pairwise_angle_summary(v):
+    v = v / np.linalg.norm(v, axis=1, keepdims=True)
+    values = np.degrees(np.arccos(np.clip(v @ v.T, -1, 1)))[np.triu_indices(len(v), 1)]
+    return {"n": len(v), "mean": float(values.mean()), "median": float(np.median(values)),
+            "min": float(values.min()), "max": float(values.max())}
+
+
 def geometry(data):
     rows = data["candidates"]["paper"] + data["candidates"]["strategy"]
     h = np.asarray(data["anchor"]["representation"])
@@ -45,21 +53,47 @@ def geometry(data):
     unit = delta / norms[:, None]
     selected = data["search_record"]["selected_indices"]
     indices = np.asarray(selected["diverse"]) + 16
-    basis, _ = np.linalg.qr(unit[indices].T)
-    coordinates = unit @ basis
-    u, _, vt = np.linalg.svd(coordinates[indices])
-    display = (u @ vt).T
-    basis = basis @ display
+    eligible_indices = {arm: np.asarray([offset+i for i, r in enumerate(data["candidates"][arm])
+                                        if is_eligible(r)])
+                        for arm, offset in [("paper", 0), ("strategy", 16)]}
+    balanced = data.get("projection_method") == "balanced_prompt_svd"
+    if balanced:
+        # Each prompt arm contributes half the squared weight, independent of
+        # its eligible count. Filtered attempts and method selections do not fit the basis.
+        weighted = np.concatenate([unit[ii] / np.sqrt(2*len(ii)) for ii in eligible_indices.values()])
+        _, _, vt = np.linalg.svd(weighted, full_matrices=False)
+        basis = vt[:3].T
+        mean = np.mean([unit[ii].mean(axis=0) for ii in eligible_indices.values()], axis=0) @ basis
+        mean /= np.linalg.norm(mean)
+        difference = mean - np.ones(3)/np.sqrt(3)
+        display = np.eye(3)
+        if difference @ difference > 1e-12:
+            display -= 2*np.outer(difference, difference)/(difference @ difference)
+        basis = basis @ display
+        method = ("Uncentered rank-3 SVD of unit teacher-edit directions from both eligible prompt pools, "
+                  "with equal total weight per arm, followed by an orthogonal display rotation aligning "
+                  "the pooled mean with the positive diagonal. No selected trio determines the basis.")
+    else:
+        basis, _ = np.linalg.qr(unit[indices].T)
+        coordinates = unit @ basis
+        u, _, vt = np.linalg.svd(coordinates[indices])
+        display = (u @ vt).T
+        basis = basis @ display
+        method = "Orthogonal projection onto the span of the actual selected diversity directions, followed by a common orthogonal display transform."
     coordinates = unit @ basis
     np.testing.assert_allclose(basis.T @ basis, np.eye(3), atol=1e-12)
-    np.testing.assert_allclose(unit[indices] @ unit[indices].T,
-                               coordinates[indices] @ coordinates[indices].T, atol=1e-12)
+    if not balanced:
+        np.testing.assert_allclose(unit[indices] @ unit[indices].T,
+                                  coordinates[indices] @ coordinates[indices].T, atol=1e-12)
     audit = {
-        "method": "Orthogonal projection onto the span of the actual selected diversity directions, followed by a common orthogonal display transform.",
+        "method": method,
+        "projection_method": "balanced_prompt_svd" if balanced else "selected_diversity_span",
+        "selected_diversity_angles_preserved": not balanced,
         "normalization": "Unit h(candidate)-h(original), where h is the cached masked mean final hidden layer.",
         "dimension": 768, "basis": basis.tolist(),
         "camera": data.get("display_camera", {"elev": 24, "azim": 43, "type": "orthographic"}),
         "same_projection_camera_limits_across_slides": True,
+        "axis_limits": [min(-.5, float(coordinates.min())-.05), 1.1],
         "selection_policy": ("strict: teacher flip required" if data["policy"] == "strict"
                              else "nominal: teacher flip not required"),
         "require_teacher_flip": data["policy"] == "strict",
@@ -68,6 +102,9 @@ def geometry(data):
         "squared_norm_retained": {"paper": (coordinates[:16]**2).sum(1).tolist(), "strategy": (coordinates[16:]**2).sum(1).tolist()},
         "overall_squared_norm_retained": float((coordinates**2).sum()/32),
         "selected_indices_zero_based": selected,
+        "prompt_angular_spread": {arm: {"full_space": pairwise_angle_summary(unit[ii]),
+                                       "projected": pairwise_angle_summary(coordinates[ii])}
+                                  for arm, ii in eligible_indices.items()},
     }
     for method in ("boundary", "diverse"):
         ii = np.asarray(selected[method])+16
@@ -94,7 +131,7 @@ def panel(ax, x, y, w, h, fill="#F4F7FB", edge="none"):
                               facecolor=fill, edgecolor=edge, lw=.8))
 
 
-def make_plot(fig, rows, xyz, selected, color, position=None, camera=None):
+def make_plot(fig, rows, xyz, selected, color, position=None, camera=None, axis_limits=None):
     ax = fig.add_axes(position or [.015, .155, .55, .595], projection="3d")
     ax.set_facecolor("none")
     ax.set_proj_type("ortho")
@@ -102,7 +139,7 @@ def make_plot(fig, rows, xyz, selected, color, position=None, camera=None):
     ax.view_init(elev=camera["elev"], azim=camera["azim"])
     ax.set_box_aspect((1, 1, 1))
     for setter in (ax.set_xlim, ax.set_ylim, ax.set_zlim):
-        setter(-.50, 1.10)
+        setter(*(axis_limits or [-.50, 1.10]))
     for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
         axis.set_ticks([0, .5, 1])
         axis.set_tick_params(labelsize=8, colors=MUTED, pad=1)

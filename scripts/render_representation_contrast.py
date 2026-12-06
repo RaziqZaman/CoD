@@ -52,7 +52,7 @@ def square(data, coordinates, audit, view):
     short = len(original) <= 130
     txt(ax, .62, 1.83, "\n".join(textwrap.wrap(original, width=78 if short else 108)), 14.2 if short else 11.6)
     make_plot(fig, rows, coordinates[:16] if arm == "paper" else coordinates[16:], selected, color,
-              position=[.025, .14, .95, .60], camera=audit["camera"])
+              position=[.025, .14, .95, .60], camera=audit["camera"], axis_limits=audit["axis_limits"])
     if method:
         txt(ax, .63, 8.66, "ACTUAL PAIRWISE ANGLES · FULL 768-D SPACE", 9.5, color=MUTED, weight="bold")
         for j, (pair, angle) in enumerate(zip(audit[method]["pair_ids"], audit[method]["true_angles_degrees"])):
@@ -61,12 +61,29 @@ def square(data, coordinates, audit, view):
             txt(ax, x+1.35, 9.14, " ↔ ".join(pair), 9, color=MUTED)
     else:
         n = sum(is_eligible(row) for row in rows)
-        txt(ax, .62, 8.79, f"16 generated outputs · {n} eligible · {16-n} filtered", 13, weight="bold")
-        txt(ax, .62, 9.18, "● eligible candidate       × filtered output       ★ original", 10, color=MUTED)
-    txt(ax, .43, 9.61, "Unit teacher-edit directions projected onto the selected diversity span. Selected diversity angles are preserved.", 8.3, color=MUTED)
+        txt(ax, .62, 8.68, f"16 generated outputs · {n} eligible · {16-n} filtered", 13, weight="bold")
+        spread = audit["prompt_angular_spread"][arm]["full_space"]["mean"]
+        if audit["projection_method"] == "balanced_prompt_svd":
+            projected_spread = audit["prompt_angular_spread"][arm]["projected"]["mean"]
+            spread_text = f"Eligible mean pairwise angle: {spread:.1f}° full space · {projected_spread:.1f}° in 3D"
+        else:
+            spread_text = f"Eligible CFEs · mean pairwise angle in full space: {spread:.1f}°"
+        txt(ax, .62, 9.02, spread_text, 12.2, color=BLUE, weight="bold")
+        txt(ax, .62, 9.36, "● eligible candidate       × filtered output       ★ original", 9, color=MUTED)
     true_b = audit["boundary"]["true_angles_degrees"]
     projected_b = audit["boundary"]["projected_angles_degrees"]
-    txt(ax, .43, 9.81, f"Boundary: {min(true_b):.1f}–{max(true_b):.1f}° in full space; {min(projected_b):.1f}–{max(projected_b):.1f}° in 3D. Repeated texts share a point.", 8.3, color=MUTED)
+    if audit["projection_method"] == "balanced_prompt_svd":
+        txt(ax, .43, 9.61, "One joint 3D projection, fitted to both eligible prompt pools with equal arm weights. Unit teacher-edit directions.", 8.3, color=MUTED)
+        if method:
+            projected_d = audit["diverse"]["projected_angles_degrees"]
+            disclosure = (f"Projected angles: boundary {min(projected_b):.1f}–{max(projected_b):.1f}°; diversity {min(projected_d):.1f}–{max(projected_d):.1f}°. "
+                          "The numerical angles above use the full 768-D space.")
+        else:
+            disclosure = "Full-space and projected means are both shown above. The projection changes angles. Repeated texts share a point."
+        txt(ax, .43, 9.81, disclosure, 8.3, color=MUTED)
+    else:
+        txt(ax, .43, 9.61, "Unit teacher-edit directions projected onto the selected diversity span. Selected diversity angles are preserved.", 8.3, color=MUTED)
+        txt(ax, .43, 9.81, f"Boundary: {min(true_b):.1f}–{max(true_b):.1f}° in full space; {min(projected_b):.1f}–{max(projected_b):.1f}° in 3D. Repeated texts share a point.", 8.3, color=MUTED)
     for ext in ("png", "svg", "pdf"):
         fig.savefig(OUT/f"{stem}.{ext}", dpi=200, facecolor="white")
     plt.close(fig)
@@ -129,7 +146,7 @@ def main():
                 assert is_eligible(row)
                 assert row["teacher_prediction"] != data["anchor"]["teacher_prediction"]
     coordinates, audit = geometry(data)
-    audit["display_warning"] = "This projection compresses boundary angles. Printed values always use the full 768-dimensional representations."
+    audit["display_warning"] = "This projection can change both prompt-pool and selected-trio angles. Printed values always use the full 768-dimensional representations."
     (OUT/"projection.json").write_text(json.dumps(audit, indent=2)+"\n")
     for view in VIEWS:
         square(data, coordinates, audit, view)
