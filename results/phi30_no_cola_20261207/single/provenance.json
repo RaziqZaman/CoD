@@ -1,0 +1,32 @@
+{
+  "created_at": "2026-12-07T14:11:12.914582+00:00",
+  "git_commit": "e3102278c872d1379f5f52035ffacb21c6f0adce",
+  "protocol": {
+    "extension_controls": "Validate the shared original prefix and unchanged training settings against the new 32-original KD runs.",
+    "flip_checked": "Require each generated output's teacher argmax to differ from its original's teacher argmax. No additional target-class agreement requirement. If any output fails, record the entire configuration as infeasible, preserving the fixed 16+16 budget without resampling.",
+    "generation": "One greedy output per original, do_sample=false, one beam, no semantic retries or candidate pools. Reuse shared originals across seeds. NF4 precision and pinned revisions match existing local study. Existing token caps retained: IMDb 768, other datasets 128; input cap 2048.",
+    "hard_labels": "Originals retain supplied labels; every generated output receives the opposite supplied label in both policies, even when the teacher misclassified the original",
+    "interpretation": "Single-output local-generator paper-prompt controls, not an exact reproduction of the original GPT-4o experiment. Earlier repeated-paper-prompt runs used teacher source labels and stochastic candidate pools, so comparisons change more than selection.",
+    "output": "Use decoded output directly, preserving whitespace, quotation marks, unchanged, duplicate, malformed and empty responses. No surface, overlap or target-agreement filter. Diagnostic flags do not change selection.",
+    "pairing": "Both policies share generated outputs. When all 16 flip, train both with identical data and seed and check prediction agreement; these are not independent data draws.",
+    "prompt": "Appendix C.2 wording, with the original supplied ground-truth class as source; local generator chat templates",
+    "scope": "200 new conditions: Phi only, five datasets, seeds 10..29, unchecked and literal-flip policies.",
+    "training": "Frozen archived originals, teachers, evaluation sets and student hyperparameters, 40 optimizer steps; evaluate final checkpoint once per completed fit",
+    "unchecked": "Use all 16 originals and all 16 generated outputs"
+  },
+  "source_hashes": {
+    "diverse_cod/config/generator_suite_phi35.json": "9afc41ee9ca805cf4f2cfd79b315247c6bc995bc1b762f8b024c35843c5663f1",
+    "diverse_cod/config/paper_reproduction.json": "a90089b8729ec30598f5f25b9bf6a9daadf38a070f70df1f77d7ecf748fc5815",
+    "diverse_cod/data.py": "c86e122774b89d77a138e9e8ea94a3f27062625788351bd8d87031265dc3a00d",
+    "diverse_cod/distill.py": "0992f8aafa4faaabbdb3e02f6fc796eb5e92505043115c2ee50fb8cf7c47afef",
+    "diverse_cod/evaluate.py": "b7013e919f8a963adb5f77cd8f050d250a8d691b2e2df179a04ad842c95da621",
+    "diverse_cod/generate.py": "d86df1058b20b632dfe385231aa691e67d2dbee6741da227bf1b9d7f0e2990ee",
+    "diverse_cod/generate_single.py": "dd6df5b4c40aa83632bb7acb734d01055e0d714d9f262ebb37e3ad8e58c912ff",
+    "diverse_cod/run_experiments.py": "14ae5b4c61878cd1792cd8a353582f421007bedba0bceeb2b3dc42c3e28a27c5",
+    "diverse_cod/run_global_study.py": "67f6c2515d25edde189a232de87062f5f3b808adf3a5edfd974c83cd850aa638",
+    "diverse_cod/run_single_study.py": "83c388d06302927c485c61473634ca946755cd5eaf9ca1c922252cf5aad7cf96",
+    "diverse_cod/select.py": "6b05acf2c70933239b859af0dbf30381f18c0f11f03dfb8be457a5fe21894dd2",
+    "diverse_cod/utils.py": "06442ff2ab131cc6b820987e726fc44b379ba18e520446a2e5945152eae2670f",
+    "diverse_cod/validate_cfe.py": "c71d1015dd683656404b4ae360e094626e1f784505796fdfe8b30108fdf9d666"
+  }
+}
